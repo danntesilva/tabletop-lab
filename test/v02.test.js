@@ -58,6 +58,24 @@ test('join code lookups are rate limited', async () => {
   }
 });
 
+test('with TRUST_PROXY, forged X-Forwarded-For entries do not bypass rate limits', async () => {
+  const { app, stop } = await start({ trustProxy: true });
+  try {
+    const url = `http://127.0.0.1:${app.server.address().port}/api/join/ZZZZZZ`;
+    let last;
+    for (let i = 0; i < 31; i++) {
+      // The client forges a new first entry each time; the proxy appends the real address.
+      last = await fetch(url, { headers: { 'X-Forwarded-For': `10.0.0.${i}, 203.0.113.7` } });
+      await last.text();
+    }
+    assert.equal(last.status, 429);
+    const other = await fetch(url, { headers: { 'X-Forwarded-For': '198.51.100.9' } });
+    assert.equal(other.status, 404);
+  } finally {
+    await stop();
+  }
+});
+
 test('announcements reach the right roles and the report; sessions can be deleted', async () => {
   const { app, call, stop } = await start();
   try {

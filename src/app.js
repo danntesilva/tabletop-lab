@@ -115,7 +115,9 @@ export async function createApp({
   // ── Rate limiting (fixed window per client and bucket) ──────────────
   const LIMITS = { lookup: [30, 60000], join: [20, 60000], write: [240, 60000] };
   const hits = new Map();
-  const clientIp = (req) => (trustProxy && String(req.headers['x-forwarded-for'] || '').split(',')[0].trim())
+  // Behind a proxy, use the last X-Forwarded-For entry: it is the address the proxy itself saw.
+  // Earlier entries come from the client and can be forged to dodge the limits.
+  const clientIp = (req) => (trustProxy && String(req.headers['x-forwarded-for'] || '').split(',').pop().trim())
     || req.socket.remoteAddress || 'unknown';
   function limit(req, bucket) {
     if (!rateLimit) return;

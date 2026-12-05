@@ -91,7 +91,7 @@ Exercises and custom scenarios are kept in the `tabletop-data` volume.
 | `PUBLIC_URL` | — | Join address to display when running behind a domain or proxy |
 | `ADMIN_KEY` | — | If set, creating exercises and changing scenarios require this key (the browser asks for it once) |
 | `SESSION_RETENTION_DAYS` | — | Delete finished or abandoned exercises older than this many days |
-| `TRUST_PROXY` | — | Set to `1` behind a reverse proxy so rate limits use the real client address |
+| `TRUST_PROXY` | — | Set to `1` behind a reverse proxy so rate limits use the real client address (the last `X-Forwarded-For` entry, which your proxy must add) |
 
 ## Running an exercise
 

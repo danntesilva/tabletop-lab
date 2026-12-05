@@ -91,7 +91,7 @@ Los ejercicios y escenarios propios se guardan en el volumen `tabletop-data`.
 | `PUBLIC_URL` | — | Dirección a mostrar si corre detrás de un dominio o proxy |
 | `ADMIN_KEY` | — | Si se define, crear ejercicios y modificar escenarios requiere esta clave (el navegador la pide una vez) |
 | `SESSION_RETENTION_DAYS` | — | Borra los ejercicios terminados o abandonados con más de esa cantidad de días |
-| `TRUST_PROXY` | — | Poné `1` detrás de un proxy inverso para que los límites usen la dirección real del cliente |
+| `TRUST_PROXY` | — | Poné `1` detrás de un proxy inverso para que los límites usen la dirección real del cliente (la última entrada de `X-Forwarded-For`, que tu proxy debe agregar) |
 
 ## Cómo conducir un ejercicio
 

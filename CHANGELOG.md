@@ -2,6 +2,11 @@
 
 All notable changes are listed here. The project follows [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- With `TRUST_PROXY`, rate limits now use the last `X-Forwarded-For` entry (the address your proxy saw), so a client cannot dodge them by forging the header.
+
 ## [0.2.0] — 2026-12-05
 
 ### Added

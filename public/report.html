@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tabletop Lab</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/app.css">
+  <script type="module" src="/js/report.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">TT</span><span data-i18n="app.name">Tabletop Lab</span></a>
+    <nav>
+      <button class="btn small" id="lang-toggle" type="button"></button>
+    </nav>
+  </header>
+  <main class="container">
+    <div class="row no-print" id="toolbar" hidden>
+      <a class="btn" id="back-link" data-i18n="rep.back"></a>
+      <span class="grow"></span>
+      <button class="btn primary" type="button" id="print" data-i18n="rep.print"></button>
+      <a class="btn" id="download-md" data-i18n="rep.downloadMd"></a>
+      <a class="btn" id="download-json" data-i18n="rep.downloadJson"></a>
+    </div>
+    <section class="card" id="no-access" hidden>
+      <h1 data-i18n="fac.noAccess"></h1>
+      <p class="muted" data-i18n="fac.noAccessHelp"></p>
+    </section>
+    <article class="card report mt-1" id="report" hidden></article>
+  </main>
+</body>
+</html>

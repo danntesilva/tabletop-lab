@@ -1,0 +1,113 @@
+{
+  "format": "tabletop-lab/scenario",
+  "version": 1,
+  "id": "ransomware-es",
+  "lang": "es",
+  "title": "Ransomware en plena semana de inscripciones",
+  "summary": "Un ataque de ransomware cifra servidores de un instituto educativo durante la semana de inscripciones. El equipo debe coordinar la respuesta, contener el ataque, atender a la prensa y decidir qué restaurar primero con respaldos que nadie probó.",
+  "audience": "Equipos de TI, dirección, comunicación y legales de organizaciones pequeñas y medianas o universidades.",
+  "durationMinutes": 45,
+  "tags": ["ransomware", "respuesta a incidentes", "comunicación de crisis", "datos personales"],
+  "authors": ["Tabletop Lab contributors"],
+  "license": "CC-BY-4.0",
+  "context": "El Instituto Albatros (organización ficticia) es un instituto de educación superior con 380 empleados y unos 6.000 estudiantes. Tiene una sede principal, un pequeño equipo de TI de cinco personas y la mayoría de sus sistemas en servidores propios: archivos compartidos, sistema de gestión académica, sueldos y un servidor de respaldos.\n\nEs lunes, 8:40. Es la semana de inscripciones: el sistema académico recibe el mayor tráfico del año y las inscripciones cierran el viernes. Los sueldos se liquidan el miércoles.\n\nEl instituto tiene una política de seguridad aprobada hace tres años, pero no un plan de respuesta a incidentes probado. Existe una póliza de ciberseguro contratada el año pasado; pocas personas conocen sus condiciones.\n\nAdapten el contexto a su organización si lo necesitan: lo importante es discutir cómo responderían ustedes.",
+  "objectives": [
+    { "id": "coordinacion", "text": "Definir quién lidera la respuesta y cómo se coordinan las áreas durante las primeras horas." },
+    { "id": "contencion", "text": "Acordar criterios para aislar sistemas y preservar evidencia sin frenar la operación más de lo necesario." },
+    { "id": "comunicacion", "text": "Establecer qué se comunica, a quién, por qué canal y quién lo aprueba, tanto interna como externamente." },
+    { "id": "legal", "text": "Identificar obligaciones legales y contractuales: protección de datos personales, denuncias, ciberseguro y decisión sobre un eventual pago." },
+    { "id": "recuperacion", "text": "Priorizar la restauración de servicios según el impacto en el negocio y la confianza en los respaldos." }
+  ],
+  "roles": [
+    { "id": "ti", "name": "TI y Seguridad", "description": "Infraestructura, soporte y seguridad informática. Conoce los sistemas, pero no siempre su impacto en el negocio." },
+    { "id": "direccion", "name": "Dirección", "description": "Rectorado y secretarías. Decide prioridades, asigna recursos y responde ante el consejo directivo." },
+    { "id": "comunicaciones", "name": "Comunicaciones", "description": "Prensa, redes sociales y comunicación interna. Recibe las consultas externas." },
+    { "id": "legales", "name": "Legales", "description": "Asesoría legal, cumplimiento y contratos, incluida la póliza de ciberseguro." }
+  ],
+  "injects": [
+    {
+      "id": "archivos-inaccesibles",
+      "title": "Varios usuarios reportan archivos inaccesibles",
+      "offsetMinutes": 0,
+      "body": "La mesa de ayuda recibió 14 tickets en los últimos 20 minutos. Personal de Administración y Alumnado no puede abrir archivos del servidor compartido: los documentos tienen una extensión nueva, \".albx\", y no abren con ningún programa.\n\nAl mismo tiempo, el sistema de inscripciones está muy lento y algunos estudiantes reportan errores al cargar documentación.",
+      "roles": [],
+      "questions": [
+        "¿Quién investiga y quién coordina?",
+        "¿A quién se avisa primero y por qué canal?",
+        "¿Qué información necesitan antes de tomar la próxima decisión?"
+      ],
+      "facilitatorNotes": "Observar si alguien declara formalmente un incidente y quién asume la coordinación. ¿Saben a quién llamar fuera del horario laboral? ¿Existe un canal alternativo si el correo corporativo está comprometido? Si el grupo se queda solo en lo técnico, preguntar a Dirección qué necesita saber.",
+      "objectives": ["coordinacion"]
+    },
+    {
+      "id": "nota-de-rescate",
+      "title": "Aparece una nota de rescate",
+      "offsetMinutes": 7,
+      "body": "En cada carpeta afectada aparece un archivo LEEME_RESTAURAR.txt. El texto afirma que la red fue cifrada y que se copiaron \"200 GB de información sensible, incluidos legajos de estudiantes y personal\". Exige un pago en criptomonedas en 72 horas y amenaza con publicar los datos si no hay contacto.\n\nLa consola del antivirus muestra alertas en tres servidores, incluido el del sistema académico. El servidor de respaldos todavía responde con normalidad.",
+      "roles": [],
+      "questions": [
+        "¿Qué sistemas se aíslan y quién lo autoriza?",
+        "¿Cómo se preserva la evidencia mientras se contiene el ataque?",
+        "¿Se convoca ayuda externa (CSIRT, proveedor, aseguradora)? ¿Quién la llama?"
+      ],
+      "facilitatorNotes": "Tensión esperada: apagar servidores frente a desconectarlos de la red y preservar evidencia. Preguntar si saben quién puede autorizar desconectar el sistema académico en semana de inscripciones. Si nadie menciona el servidor de respaldos, sembrar la duda: ¿está en la misma red?",
+      "objectives": ["contencion", "coordinacion"]
+    },
+    {
+      "id": "propuesta-de-pago",
+      "title": "Un consejero propone pagar en silencio",
+      "offsetMinutes": 13,
+      "body": "Un integrante del consejo directivo llama al rector: \"Paguemos y terminemos con esto antes de que se entere la prensa. Otra institución lo hizo y le devolvieron todo en dos días\".\n\nEl rector pregunta a Legales si el ciberseguro cubre el pago y qué riesgos tendría.",
+      "roles": ["direccion", "legales"],
+      "questions": [
+        "¿Quién tiene autoridad para decidir sobre un pago y con qué información?",
+        "¿Qué exige la póliza de ciberseguro antes de cualquier decisión?",
+        "¿Qué implicancias legales, éticas y reputacionales tiene pagar?"
+      ],
+      "facilitatorNotes": "Esta novedad la reciben solo Dirección y Legales. Observar si la comparten con el resto del equipo o la deciden solos. Puntos a explorar: la aseguradora suele exigir aviso inmediato y el uso de sus proveedores; pagar no garantiza recuperar datos ni evita la publicación; posibles restricciones legales a pagos a ciertos grupos.",
+      "objectives": ["legal", "coordinacion"]
+    },
+    {
+      "id": "consulta-periodista",
+      "title": "Un periodista consulta por una filtración",
+      "offsetMinutes": 20,
+      "body": "Una periodista de un medio local llama a Comunicaciones. Un foro de grupos de ransomware incluye al Instituto Albatros en su lista de víctimas, con capturas de escaneos de documentos de identidad de estudiantes. Pide una declaración en la próxima hora.\n\nAl mismo tiempo, en redes sociales hay estudiantes preguntando por qué no funciona la inscripción y si sus datos están expuestos.",
+      "roles": ["comunicaciones", "direccion"],
+      "questions": [
+        "¿Quién comunica y qué se puede confirmar en este momento?",
+        "¿Qué se informa al personal y a estudiantes antes de que se enteren por los medios?",
+        "¿Quién aprueba los mensajes y en cuánto tiempo?"
+      ],
+      "facilitatorNotes": "Observar si existe una vocería definida y mensajes preaprobados. Buen mensaje: reconoce el incidente, no especula, indica qué se está haciendo y cuándo habrá novedades. Señal de alerta: negar algo que luego se confirme. Verificar si consultan a Legales antes de mencionar datos personales.",
+      "objectives": ["comunicacion", "legal"]
+    },
+    {
+      "id": "datos-confirmados",
+      "title": "Se confirma la exfiltración de datos personales",
+      "offsetMinutes": 28,
+      "body": "El análisis preliminar indica que el atacante entró hace tres semanas con la cuenta de VPN de un empleado de Administración, sin doble factor de autenticación. Desde allí copió legajos de estudiantes y personal, escaneos de documentos de identidad y algunos certificados médicos.\n\nLa cuenta sigue activa y hay otras 40 cuentas de VPN sin doble factor.",
+      "roles": ["ti", "legales", "direccion"],
+      "questions": [
+        "¿Qué obligaciones de notificación existen (autoridad de protección de datos, personas afectadas, aseguradora, contratos)?",
+        "¿Qué medidas inmediatas se toman sobre accesos remotos y credenciales?",
+        "¿Cómo se documenta lo que se sabe y lo que todavía no?"
+      ],
+      "facilitatorNotes": "Los plazos y autoridades dependen de la jurisdicción: pedir al grupo que identifique cuáles aplican a su organización. Los certificados médicos son datos sensibles. Observar si alguien propone resetear credenciales y forzar el doble factor antes de restaurar.",
+      "objectives": ["legal", "contencion"]
+    },
+    {
+      "id": "backup-sin-validar",
+      "title": "El último backup todavía no fue validado",
+      "offsetMinutes": 36,
+      "body": "TI informa sobre los respaldos: el servidor de respaldos local también fue cifrado parcialmente. Existe una copia externa semanal de hace nueve días, pero nunca se hizo una prueba completa de restauración.\n\nRestaurar todo llevaría entre tres y cinco días. Las inscripciones cierran el viernes y los sueldos se liquidan el miércoles.",
+      "roles": [],
+      "questions": [
+        "¿Cómo se decide qué restaurar primero?",
+        "¿Cómo se valida que el atacante ya no tiene acceso antes de restaurar?",
+        "¿Qué alternativas manuales permiten sostener inscripciones y sueldos mientras tanto?"
+      ],
+      "facilitatorNotes": "Pedir al grupo una lista priorizada de servicios con un criterio explícito (impacto, plazos legales, dependencias). Explorar la extensión del plazo de inscripción como decisión de negocio, no técnica. Cierre sugerido: ¿qué tendría que existir antes del próximo incidente para que esta decisión sea más fácil?",
+      "objectives": ["recuperacion", "coordinacion"]
+    }
+  ]
+}

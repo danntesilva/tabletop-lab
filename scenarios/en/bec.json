@@ -1,0 +1,112 @@
+{
+  "format": "tabletop-lab/scenario",
+  "version": 1,
+  "id": "bec-en",
+  "lang": "en",
+  "title": "Business email compromise and payment fraud",
+  "summary": "An attacker controls the mailbox of an accounts payable analyst and uses it to divert supplier payments and customer collections. The team must verify, contain, try to recover the money and communicate without making things worse.",
+  "audience": "Finance, IT, leadership and legal at small businesses and organizations that pay suppliers frequently.",
+  "durationMinutes": 45,
+  "tags": ["bec", "fraud", "email", "finance", "social engineering"],
+  "authors": ["Tabletop Lab contributors"],
+  "license": "CC-BY-4.0",
+  "context": "Ceibo Supply (a fictional organization) imports and distributes industrial supplies. It has 120 employees, about USD 15 million in yearly revenue and pays some 60 suppliers, several of them abroad.\n\nIt uses cloud email. Multi-factor authentication is enabled only for the IT team. Payments are entered in the bank's portal: an analyst enters them and the treasury manager approves them. There is no written procedure for changing a supplier's bank details.\n\nIt is Thursday, mid-morning. Tomorrow is month-end close.",
+  "objectives": [
+    { "id": "verificacion", "text": "Verify unusual payment requests or bank detail changes through independent channels." },
+    { "id": "contencion", "text": "Contain the compromised mailbox and determine the scope of the attacker's access." },
+    { "id": "recupero", "text": "Trigger fund recovery mechanisms in time: bank, law enforcement reports and insurance." },
+    { "id": "comunicacion", "text": "Coordinate communication with suppliers, customers and staff without adding confusion." }
+  ],
+  "roles": [
+    { "id": "finanzas", "name": "Finance and Treasury", "description": "Accounts payable, treasury and the relationship with the bank." },
+    { "id": "ti", "name": "IT", "description": "Email administration, user accounts and security." },
+    { "id": "direccion", "name": "Leadership", "description": "General and sales management. Approves decisions that affect customers and suppliers." },
+    { "id": "legales", "name": "Legal", "description": "In-house or outside counsel, contracts and insurance." }
+  ],
+  "injects": [
+    {
+      "id": "cambio-cuenta",
+      "title": "A supplier announces new bank details",
+      "offsetMinutes": 0,
+      "body": "In an existing email thread about a USD 48,000 invoice, the account manager of a regular overseas supplier writes: \"Due to an internal audit we have changed banks. Attached is the letter with our new details. We need payment before Friday so the next shipment isn't held.\"\n\nThe email has the right signature and the attachment looks like a letterhead document. The sender address differs from the usual one by a single letter.",
+      "roles": ["finanzas"],
+      "questions": [
+        "Which checks apply before changing a supplier's bank details?",
+        "With whom is the change verified, and through which channel?",
+        "Who must approve it?"
+      ],
+      "facilitatorNotes": "Only Finance receives this inject. Watch whether anyone spots the address difference and suggests calling the supplier on a phone number already on file, not one from the email. If there is no procedure, record it as an improvement action.",
+      "objectives": ["verificacion"]
+    },
+    {
+      "id": "orden-direccion",
+      "title": "\"Approved, pay today\"",
+      "offsetMinutes": 6,
+      "body": "An email arrives with the general manager's name, \"sent from my phone\": \"I talked to the supplier, it's approved. Pay today. I'm in a board meeting, don't call me.\"\n\nThe visible sender is correct, but replies go to a different address.",
+      "roles": ["finanzas"],
+      "questions": [
+        "How do you verify an order that claims to come from leadership?",
+        "Does the team feel empowered to stop an urgent payment requested by a superior?",
+        "What gets recorded about this decision?"
+      ],
+      "facilitatorNotes": "Explore the culture: would anyone interrupt the general manager? An explicit policy saying \"no urgent payment is approved by email alone\" protects whoever hesitates.",
+      "objectives": ["verificacion"]
+    },
+    {
+      "id": "pago-realizado",
+      "title": "The payment has already gone out",
+      "offsetMinutes": 12,
+      "body": "While they were discussing it, Treasury discovers that another analyst had already entered and approved the transfer two hours ago, with the new details.\n\nAt the same time, the real supplier calls to ask why the invoice is still unpaid. They never changed banks.",
+      "roles": [],
+      "questions": [
+        "What do you do in the first hour to try to recover the money?",
+        "Who contacts the bank, and what information do they need?",
+        "Do you file a police report? Who files it, and where?"
+      ],
+      "facilitatorNotes": "Time is critical: the sooner the bank is asked to stop or recall the transfer, the better the chances. Check whether they know whom to call at the bank and have the details at hand (transaction number, destination account, amounts). Ask Legal about reporting and notifying the insurer.",
+      "objectives": ["recupero"]
+    },
+    {
+      "id": "regla-reenvio",
+      "title": "A suspicious forwarding rule",
+      "offsetMinutes": 18,
+      "body": "IT reviews the mailbox of the accounts payable analyst in the original thread. It finds a rule that forwards every email containing \"invoice\", \"payment\" or \"transfer\" to an external address and then deletes it.\n\nThere have been sign-ins from another country for three weeks. Emails went out from that mailbox to 30 customers announcing a \"new account for payments\".",
+      "roles": ["ti", "direccion"],
+      "questions": [
+        "What do you do with the compromised account and its open sessions?",
+        "How do you determine what the attacker saw, sent or changed?",
+        "Which other accounts could be affected, and how do you check?"
+      ],
+      "facilitatorNotes": "Expected containment: revoke sessions, change the password, remove the rule, enable MFA and review logs and other rules. Preserve the logs before deleting the rule. Ask who tells the analyst and how she is supported: the goal is not to find someone to blame.",
+      "objectives": ["contencion"]
+    },
+    {
+      "id": "clientes-confundidos",
+      "title": "Confused customers and a diverted payment",
+      "offsetMinutes": 26,
+      "body": "Two customers write to Sales asking to confirm the new account. A third has already paid USD 22,000 into the attacker's account and insists the debt be considered settled.\n\nThe sales team asks what to tell the other customers.",
+      "roles": ["direccion", "legales", "finanzas"],
+      "questions": [
+        "What do you tell customers and suppliers, and through which channel (if email cannot be trusted)?",
+        "Who bears the loss of the customer who paid the wrong account?",
+        "What are the legal and contractual implications?"
+      ],
+      "facilitatorNotes": "Email may be intercepted again or look like yet another scam: explore phone calls or verified channels. Liability for the customer's payment depends on contracts and jurisdiction; it does not need to be solved here, but someone should own the analysis.",
+      "objectives": ["comunicacion", "recupero"]
+    },
+    {
+      "id": "seguro-y-banco",
+      "title": "The bank and the insurer respond",
+      "offsetMinutes": 34,
+      "body": "The bank manages to freeze USD 19,000 of the transfer; the rest has already left the destination account.\n\nThe insurer asks for an incident report within 72 hours and asks whether multi-factor authentication was active on all accounts, as one clause of the policy requires.",
+      "roles": [],
+      "questions": [
+        "What information is needed for the claim, and who gathers it?",
+        "Which controls change so this does not happen again?",
+        "Who owns each change, and by when?"
+      ],
+      "facilitatorNotes": "A good moment to turn the discussion into concrete actions with an owner and a date: a bank-detail change procedure with a call-back check, MFA for everyone, alerts on forwarding rules, training for Finance, emergency contacts at the bank.",
+      "objectives": ["recupero", "verificacion"]
+    }
+  ]
+}

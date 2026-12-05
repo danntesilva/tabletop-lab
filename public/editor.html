@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tabletop Lab</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/app.css">
+  <script type="module" src="/js/editor.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">TT</span><span data-i18n="app.name">Tabletop Lab</span></a>
+    <nav>
+      <a class="btn small ghost" href="/" data-i18n="nav.home"></a>
+      <button class="btn small" id="lang-toggle" type="button"></button>
+    </nav>
+  </header>
+  <main class="container narrow" id="editor-root">
+    <p class="muted" data-i18n="common.loading"></p>
+  </main>
+  <div class="editor-bar">
+    <button class="btn" type="button" id="btn-validate" data-i18n="editor.validate"></button>
+    <button class="btn" type="button" id="btn-download" data-i18n="editor.download"></button>
+    <button class="btn primary" type="button" id="btn-save" data-i18n="editor.save"></button>
+  </div>
+</body>
+</html>

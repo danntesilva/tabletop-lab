@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tabletop Lab</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/app.css">
+  <script type="module" src="/js/facilitator.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">TT</span><span data-i18n="app.name">Tabletop Lab</span></a>
+    <nav>
+      <span class="conn off" id="conn"></span>
+      <button class="btn small" id="lang-toggle" type="button"></button>
+    </nav>
+  </header>
+
+  <main class="container wide">
+    <section class="card" id="no-access" hidden>
+      <h1 data-i18n="fac.noAccess"></h1>
+      <p class="muted" data-i18n="fac.noAccessHelp"></p>
+      <a class="btn" href="/" data-i18n="nav.home"></a>
+    </section>
+
+    <div id="room" hidden>
+      <section class="card room-bar">
+        <div>
+          <h1 id="title"></h1>
+          <div class="row"><span id="status"></span><span class="small muted" id="facilitator"></span></div>
+        </div>
+        <div class="join-box">
+          <div class="small muted" data-i18n="fac.joinCode"></div>
+          <div class="code" id="code"></div>
+          <div class="url"><span data-i18n="fac.joinAt"></span> <span id="join-url"></span></div>
+          <button class="btn small ghost" type="button" id="copy-link" data-i18n="fac.copyLink"></button>
+        </div>
+        <div class="clock" id="clock">00:00<small id="planned"></small></div>
+        <div class="controls" id="controls"></div>
+      </section>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab" role="tab" id="tab-btn-conduct" aria-controls="tab-conduct" aria-selected="true" data-i18n="fac.tab.conduct"></button>
+        <button class="tab" role="tab" id="tab-btn-evaluate" aria-controls="tab-evaluate" aria-selected="false" data-i18n="fac.tab.evaluate"></button>
+        <span class="spacer"></span>
+        <a class="btn small" id="report-link" data-i18n="fac.openReport"></a>
+      </nav>
+
+      <section id="tab-conduct" role="tabpanel" class="room-grid">
+        <div class="panel">
+          <h2 data-i18n="fac.injects"></h2>
+          <p class="small muted" id="release-hint" data-i18n="fac.releaseHintLobby"></p>
+          <div id="injects"></div>
+        </div>
+
+        <div class="panel">
+          <div class="card tight">
+            <h2 data-i18n="fac.decisions"></h2>
+            <ul class="feed" id="decisions"></ul>
+          </div>
+          <details class="card tight mt-1">
+            <summary><strong data-i18n="fac.record.title"></strong></summary>
+            <p class="small muted mt-1" data-i18n="fac.record.help"></p>
+            <form id="record-form">
+              <div class="field-row">
+                <div class="field"><label for="record-role" data-i18n="fac.record.role"></label><select id="record-role" required></select></div>
+                <div class="field"><label for="record-inject" data-i18n="fac.record.inject"></label><select id="record-inject"></select></div>
+              </div>
+              <div class="field"><label for="record-text" data-i18n="fac.record.text"></label><textarea id="record-text" maxlength="4000" required></textarea></div>
+              <button class="btn" type="submit" data-i18n="fac.record.submit"></button>
+            </form>
+          </details>
+        </div>
+
+        <div class="panel">
+          <form class="card tight" id="obs-form">
+            <h2 data-i18n="fac.obs.title"></h2>
+            <div class="field"><label for="obs-text" data-i18n="fac.obs.text"></label><textarea id="obs-text" maxlength="4000" required></textarea></div>
+            <div class="field"><label for="obs-objective" data-i18n="fac.obs.objective"></label><select id="obs-objective"></select></div>
+            <div class="field-row">
+              <div class="field"><label for="obs-rating" data-i18n="fac.obs.rating"></label><select id="obs-rating"></select></div>
+              <div class="field"><label for="obs-decision" data-i18n="fac.obs.decision"></label><select id="obs-decision"></select></div>
+            </div>
+            <button class="btn primary" type="submit" data-i18n="fac.obs.submit"></button>
+          </form>
+          <div class="card tight mt-1">
+            <h2><span data-i18n="fac.participants"></span> <span class="badge" id="participant-count">0</span></h2>
+            <ul class="list-plain small" id="participants"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-evaluate" role="tabpanel" hidden>
+        <div class="room-grid">
+          <div class="panel">
+            <h2 data-i18n="fac.eval.objectives"></h2>
+            <div id="objectives"></div>
+          </div>
+          <div class="panel">
+            <form class="card tight" id="summary-form">
+              <h2 data-i18n="fac.wrap.title"></h2>
+              <div class="field"><label for="strengths" data-i18n="fac.wrap.strengths"></label><textarea id="strengths" class="tall" maxlength="8000"></textarea></div>
+              <div class="field"><label for="improvements" data-i18n="fac.wrap.improvements"></label><textarea id="improvements" class="tall" maxlength="8000"></textarea></div>
+              <button class="btn primary" type="submit" data-i18n="fac.wrap.save"></button>
+            </form>
+          </div>
+          <div class="panel">
+            <form class="card tight" id="action-form">
+              <h2 data-i18n="fac.actions.title"></h2>
+              <div class="field"><label for="action-text" data-i18n="fac.actions.text"></label><textarea id="action-text" maxlength="4000" required></textarea></div>
+              <div class="field-row">
+                <div class="field"><label for="action-owner" data-i18n="fac.actions.owner"></label><input id="action-owner" maxlength="120"></div>
+                <div class="field"><label for="action-due" data-i18n="fac.actions.due"></label><input id="action-due" type="date"></div>
+              </div>
+              <div class="field-row">
+                <div class="field"><label for="action-priority" data-i18n="fac.actions.priority"></label><select id="action-priority"></select></div>
+                <div class="field"><label for="action-objective" data-i18n="fac.actions.objective"></label><select id="action-objective"></select></div>
+              </div>
+              <button class="btn" type="submit" data-i18n="fac.actions.add"></button>
+            </form>
+            <div class="card tight mt-1">
+              <ul class="feed" id="actions"></ul>
+            </div>
+            <details class="card tight mt-1">
+              <summary><strong data-i18n="fac.key.title"></strong></summary>
+              <p class="small muted mt-1" data-i18n="fac.key.help"></p>
+              <div class="row">
+                <input id="key-link" readonly class="grow mono small">
+                <button class="btn small" type="button" id="copy-key" data-i18n="btn.copy"></button>
+              </div>
+              <p class="mt-1"><a class="btn small" id="export-link" data-i18n="fac.export"></a></p>
+            </details>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

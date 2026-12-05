@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tabletop Lab</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/app.css">
+  <script type="module" src="/js/home.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">TT</span><span data-i18n="app.name">Tabletop Lab</span></a>
+    <nav>
+      <a class="btn small ghost" href="/editor.html" data-i18n="nav.newScenario">Nuevo escenario</a>
+      <button class="btn small" id="lang-toggle" type="button"></button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1 data-i18n="home.title"></h1>
+      <p data-i18n="home.subtitle"></p>
+    </section>
+
+    <section class="grid two">
+      <form class="card" id="join-form">
+        <h2 data-i18n="home.join.title"></h2>
+        <p class="muted small" data-i18n="home.join.help"></p>
+        <div class="row">
+          <label class="visually-hidden" for="join-code" data-i18n="home.join.code"></label>
+          <input id="join-code" class="code-input grow" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+          <button class="btn primary" type="submit" data-i18n="home.join.submit"></button>
+        </div>
+      </form>
+      <div class="card">
+        <h2 data-i18n="home.mine.title"></h2>
+        <ul class="list-plain" id="my-sessions"></ul>
+      </div>
+    </section>
+
+    <div class="section-head">
+      <div>
+        <h2 data-i18n="home.scenarios.title"></h2>
+        <p class="muted small m-0" data-i18n="home.scenarios.help"></p>
+      </div>
+      <div class="row">
+        <select id="lang-filter" class="w-auto" aria-label="Language"></select>
+        <label class="btn m-0" for="import-file"><span data-i18n="home.scenarios.import"></span></label>
+        <input type="file" id="import-file" accept="application/json,.json" class="visually-hidden">
+        <a class="btn primary" href="/editor.html" data-i18n="nav.newScenario"></a>
+      </div>
+    </div>
+    <div id="scenario-list" class="grid cards"></div>
+  </main>
+
+  <dialog id="start-dialog">
+    <form method="dialog" id="start-form">
+      <h2 data-i18n="home.start.title"></h2>
+      <p id="start-scenario" class="muted"></p>
+      <div class="field">
+        <label for="facilitator-name" data-i18n="home.start.name"></label>
+        <input id="facilitator-name" maxlength="80" autocomplete="name">
+      </div>
+      <div class="row spread">
+        <button class="btn" value="cancel" type="submit" formnovalidate data-i18n="btn.cancel"></button>
+        <button class="btn primary" value="ok" type="submit" data-i18n="home.start.submit"></button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

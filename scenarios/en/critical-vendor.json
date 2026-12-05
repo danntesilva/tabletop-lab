@@ -1,0 +1,112 @@
+{
+  "format": "tabletop-lab/scenario",
+  "version": 1,
+  "id": "critical-vendor-en",
+  "lang": "en",
+  "title": "Critical vendor outage during exam week",
+  "summary": "A university's learning platform, run by an outside vendor, goes down minutes before final exams. Then the vendor confirms a security incident. The team must keep operations going, manage the vendor and communicate with incomplete information.",
+  "audience": "Universities and organizations that depend on third-party cloud services.",
+  "durationMinutes": 45,
+  "tags": ["vendors", "continuity", "cloud", "third parties", "university"],
+  "authors": ["Tabletop Lab contributors"],
+  "license": "CC-BY-4.0",
+  "context": "Port University (a fictional organization) has 18,000 students. For two years it has used CloudClass (a fictional vendor) as its learning platform: courses, materials, assignments and online exams all live there. Students sign in with the same account they use for email and the student information system.\n\nThe Academic Office signed the contract with help from Procurement. IT manages the integration but was not part of the negotiation. Nobody quite remembers what the contract says about availability and security incidents.\n\nIt is Tuesday, 8:45 a.m. It is final exam week: 40 online exams for about 3,500 students are scheduled between 9:00 and 13:00.",
+  "objectives": [
+    { "id": "impacto", "text": "Quickly assess the impact on critical processes and decide with incomplete information." },
+    { "id": "continuidad", "text": "Activate alternatives to keep critical processes running without compromising their integrity." },
+    { "id": "proveedor", "text": "Manage the vendor: escalation, required information and contractual obligations." },
+    { "id": "comunicacion", "text": "Communicate in a coordinated way to students, faculty and university leadership." }
+  ],
+  "roles": [
+    { "id": "ti", "name": "IT", "description": "Infrastructure, identity and support. Manages the CloudClass integration." },
+    { "id": "academica", "name": "Academic Office", "description": "Calendar, exams and faculty relations. Business owner of the learning platform." },
+    { "id": "comunicaciones", "name": "Communications", "description": "Institutional communication, social media and press." },
+    { "id": "contratos", "name": "Procurement and Contracts", "description": "Vendor contracts, guarantees and penalties." }
+  ],
+  "injects": [
+    {
+      "id": "campus-caido",
+      "title": "The learning platform is down",
+      "offsetMinutes": 0,
+      "body": "At 8:45 the help desk starts receiving messages: the learning platform shows \"Error 503\" at sign-in. The vendor's status page says: \"Investigating degraded performance.\"\n\nThe first exams start in 15 minutes. Faculty and students are writing through every channel.",
+      "roles": [],
+      "questions": [
+        "Who declares the incident and who coordinates it?",
+        "What do you decide about the 9:00 exams, and based on what information?",
+        "What is communicated in the next 10 minutes?"
+      ],
+      "facilitatorNotes": "Watch whether an explicit decision is made (postpone, wait 30 minutes, alternative) or each instructor is left to decide. Is there an agreed threshold for postponing exams?",
+      "objectives": ["impacto", "comunicacion"]
+    },
+    {
+      "id": "sin-respuesta",
+      "title": "The vendor does not answer",
+      "offsetMinutes": 7,
+      "body": "IT opened a ticket and got an automatic reply: \"We will respond within 4 business hours.\" The account manager does not pick up the phone.\n\nSomeone remembers the contract promises 99.5% availability, but nobody knows where the document is or who the escalation contacts are.",
+      "roles": ["ti", "contratos"],
+      "questions": [
+        "How do you escalate with the vendor, and who does it?",
+        "Where is the contract, and what does it say about availability, penalties and incident notification?",
+        "What information do you ask the vendor for?"
+      ],
+      "facilitatorNotes": "Note whether there is an inventory of critical vendors with escalation contacts. 99.5% monthly availability allows about 3.6 hours of downtime a month: is that acceptable during exam week?",
+      "objectives": ["proveedor"]
+    },
+    {
+      "id": "docentes-improvisan",
+      "title": "Faculty improvise",
+      "offsetMinutes": 14,
+      "body": "Several instructors start sending exams by personal email and messaging groups. One of them posts the exam PDF in an open social media group.\n\nStudents in other sections complain it is unfair and demand that exams taken this way be voided.",
+      "roles": ["academica", "comunicaciones"],
+      "questions": [
+        "Which alternative is officially enabled, and under which rules?",
+        "How do you protect academic integrity and fairness between students?",
+        "How is the decision communicated to faculty and students?"
+      ],
+      "facilitatorNotes": "Without a central decision, everybody improvises. Explore whether there was a contingency plan for exams and who has the authority to activate it. Personal channels also create data risks.",
+      "objectives": ["continuidad", "comunicacion"]
+    },
+    {
+      "id": "incidente-seguridad",
+      "title": "It is a security incident at the vendor",
+      "offsetMinutes": 22,
+      "body": "CloudClass publishes a statement: \"We detected unauthorized access to part of our infrastructure. We have suspended the service as a precaution. We have no estimated time of recovery.\"\n\nThe statement does not say whether customer data was accessed. The platform stores students' names, emails, grades and submissions.",
+      "roles": [],
+      "questions": [
+        "Does this change the response? What do you now demand from the vendor?",
+        "Do you need to review or cut the integration with institutional accounts?",
+        "Which notification obligations could apply, and who analyzes them?"
+      ],
+      "facilitatorNotes": "Moving from an outage to a security incident changes priorities. Watch whether IT reviews the identity integration (tokens, application permissions) and whether anyone asks the vendor for indicators of compromise. The university remains responsible for the data even when a third party processes it.",
+      "objectives": ["proveedor", "impacto"]
+    },
+    {
+      "id": "presion-publica",
+      "title": "Public pressure",
+      "offsetMinutes": 30,
+      "body": "The student union publishes a statement that trends locally: it demands that all exams be rescheduled and wants to know whether students' data was stolen. A regional outlet asks about the situation.\n\nThe president's office wants an official statement within 30 minutes.",
+      "roles": ["comunicaciones", "academica"],
+      "questions": [
+        "What do we say, what do we not know yet, and when is the next update?",
+        "Who is the official spokesperson?",
+        "How is the message coordinated with what the vendor says?"
+      ],
+      "facilitatorNotes": "A good message separates facts from uncertainties and commits to an update time. Watch whether they coordinate with the vendor or blame it publicly before having information.",
+      "objectives": ["comunicacion"]
+    },
+    {
+      "id": "restablecimiento",
+      "title": "Partial recovery and a bigger decision",
+      "offsetMinutes": 38,
+      "body": "The vendor reports that read-only access will be available in 48 hours and full service in five days. It still does not confirm whether data was accessed.\n\nThe university president asks: \"Do we stay with this vendor? What should we have had ready?\"",
+      "roles": [],
+      "questions": [
+        "Which criteria must be met before using the service again?",
+        "What changes in the contract and in the continuity plan?",
+        "Which improvement actions come out of this, with which owners and deadlines?"
+      ],
+      "facilitatorNotes": "Close with concrete actions: an inventory of critical vendors, incident notification and right-to-information clauses, an exam contingency plan, regular grade exports, pre-approved messages.",
+      "objectives": ["continuidad", "proveedor"]
+    }
+  ]
+}

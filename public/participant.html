@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tabletop Lab</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/app.css">
+  <script type="module" src="/js/participant.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">TT</span><span data-i18n="app.name">Tabletop Lab</span></a>
+    <nav>
+      <span class="conn off" id="conn" hidden></span>
+      <button class="btn small" id="lang-toggle" type="button"></button>
+    </nav>
+  </header>
+
+  <main class="container narrow">
+    <form class="card" id="code-view" hidden>
+      <h1 data-i18n="part.join.title"></h1>
+      <div class="field">
+        <label for="code-input" data-i18n="part.code"></label>
+        <div class="row">
+          <input id="code-input" class="code-input grow" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+          <button class="btn primary" type="submit" data-i18n="part.find"></button>
+        </div>
+      </div>
+    </form>
+
+    <form class="card" id="join-view" hidden>
+      <p class="small muted m-0" data-i18n="part.join.title"></p>
+      <h1 id="join-title"></h1>
+      <p class="muted" id="join-summary"></p>
+      <div class="field">
+        <label for="join-name" data-i18n="part.join.name"></label>
+        <input id="join-name" maxlength="80" autocomplete="name" required>
+      </div>
+      <fieldset class="field m-0">
+        <legend><label class="m-0" data-i18n="part.join.role"></label></legend>
+        <div id="join-roles"></div>
+      </fieldset>
+      <button class="btn primary mt-1" type="submit" data-i18n="part.join.submit"></button>
+    </form>
+
+    <div id="room-view" hidden>
+      <section class="card participant-bar">
+        <div>
+          <h1 class="m-0" id="room-title"></h1>
+          <div class="row small"><span id="room-status"></span><span class="muted" data-i18n="part.yourRole"></span><span class="badge role" id="room-role"></span><span class="muted" id="room-name"></span></div>
+        </div>
+        <div class="clock" id="room-clock">00:00</div>
+      </section>
+
+      <div id="banner" class="banner mt-1" hidden></div>
+
+      <details class="card context-panel mt-1" id="context-panel" open>
+        <summary data-i18n="part.context"></summary>
+        <div id="context" class="mt-1"></div>
+        <h3 data-i18n="part.objectives"></h3>
+        <ul id="objectives"></ul>
+        <h3 data-i18n="part.roles"></h3>
+        <ul id="roles" class="small"></ul>
+      </details>
+
+      <div id="feed" class="mt-1"></div>
+
+      <section class="card mt-1" id="general-card">
+        <h2 data-i18n="part.general"></h2>
+        <p class="small muted" data-i18n="part.general.help"></p>
+        <ul class="feed" id="general-decisions"></ul>
+        <form id="general-form">
+          <label for="general-text" class="visually-hidden" data-i18n="part.decision.label"></label>
+          <textarea id="general-text" maxlength="4000" required></textarea>
+          <button class="btn mt-1" type="submit" data-i18n="part.decision.submit"></button>
+        </form>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,112 @@
+{
+  "format": "tabletop-lab/scenario",
+  "version": 1,
+  "id": "bec-es",
+  "lang": "es",
+  "title": "Compromiso de correo corporativo y fraude en pagos",
+  "summary": "Un atacante controla la casilla de correo de una analista de cuentas a pagar y la usa para desviar pagos a proveedores y cobros de clientes. El equipo debe verificar, contener, intentar recuperar el dinero y comunicar sin agravar el daño.",
+  "audience": "Finanzas, TI, dirección y legales de pymes y organizaciones con pagos frecuentes a proveedores.",
+  "durationMinutes": 45,
+  "tags": ["bec", "fraude", "correo", "finanzas", "ingeniería social"],
+  "authors": ["Tabletop Lab contributors"],
+  "license": "CC-BY-4.0",
+  "context": "Distribuidora Ceibo (organización ficticia) importa y distribuye insumos industriales. Tiene 120 empleados, factura alrededor de USD 15 millones al año y paga a unos 60 proveedores, varios del exterior.\n\nUsa correo en la nube. El doble factor de autenticación está activado solo para el equipo de TI. Los pagos se cargan en el portal del banco: un analista los carga y la jefa de Tesorería los aprueba. No hay un procedimiento escrito para cambiar los datos bancarios de un proveedor.\n\nEs jueves a media mañana. Mañana es el cierre de mes.",
+  "objectives": [
+    { "id": "verificacion", "text": "Verificar solicitudes de pago o cambios de datos bancarios inusuales por canales independientes." },
+    { "id": "contencion", "text": "Contener la cuenta de correo comprometida y determinar el alcance del acceso del atacante." },
+    { "id": "recupero", "text": "Activar a tiempo los mecanismos de recupero de fondos: banco, denuncias y seguro." },
+    { "id": "comunicacion", "text": "Coordinar la comunicación con proveedores, clientes y personal sin generar más confusión." }
+  ],
+  "roles": [
+    { "id": "finanzas", "name": "Finanzas y Tesorería", "description": "Cuentas a pagar, tesorería y relación con el banco." },
+    { "id": "ti", "name": "TI", "description": "Administración del correo, cuentas de usuario y seguridad." },
+    { "id": "direccion", "name": "Dirección", "description": "Gerencia general y comercial. Aprueba decisiones que afectan a clientes y proveedores." },
+    { "id": "legales", "name": "Legales", "description": "Asesoría legal externa o interna, contratos y seguros." }
+  ],
+  "injects": [
+    {
+      "id": "cambio-cuenta",
+      "title": "Un proveedor informa un cambio de cuenta bancaria",
+      "offsetMinutes": 0,
+      "body": "En una conversación de correo existente sobre una factura de USD 48.000, el ejecutivo de cuentas de un proveedor habitual del exterior escribe: \"Por una auditoría interna cambiamos de banco. Les adjunto la carta con los nuevos datos. Necesitamos el pago antes del viernes para no frenar el próximo embarque\".\n\nEl correo tiene la firma correcta y el adjunto parece un documento membretado. La dirección de envío tiene una letra de diferencia con la habitual.",
+      "roles": ["finanzas"],
+      "questions": [
+        "¿Qué controles se aplican antes de modificar datos bancarios de un proveedor?",
+        "¿Con quién se valida el cambio y por qué canal?",
+        "¿Quién debe aprobarlo?"
+      ],
+      "facilitatorNotes": "Solo Finanzas recibe esta novedad. Observar si alguien nota la diferencia en la dirección y si proponen llamar al proveedor a un teléfono ya registrado, no al del correo. Si no existe un procedimiento, anotarlo como acción de mejora.",
+      "objectives": ["verificacion"]
+    },
+    {
+      "id": "orden-direccion",
+      "title": "\"Aprobado, pagar hoy\"",
+      "offsetMinutes": 6,
+      "body": "Llega un correo con el nombre del gerente general, enviado \"desde el celular\": \"Lo hablé con el proveedor, está aprobado. Paguen hoy. Estoy en reunión con el directorio, no me llamen\".\n\nEl remitente visible es correcto, pero la respuesta va a una dirección distinta.",
+      "roles": ["finanzas"],
+      "questions": [
+        "¿Cómo se valida una orden que dice venir de la dirección?",
+        "¿Se siente el equipo habilitado para frenar un pago urgente pedido por un superior?",
+        "¿Qué se registra de esta decisión?"
+      ],
+      "facilitatorNotes": "Explorar la cultura: ¿alguien se anima a interrumpir al gerente? Una política explícita que diga \"ningún pago urgente se aprueba solo por correo\" protege a quien duda.",
+      "objectives": ["verificacion"]
+    },
+    {
+      "id": "pago-realizado",
+      "title": "El pago ya salió",
+      "offsetMinutes": 12,
+      "body": "Mientras discutían, Tesorería descubre que otro analista ya había cargado y aprobado la transferencia hace dos horas, con los datos nuevos.\n\nAl mismo tiempo, el proveedor real llama para preguntar por qué la factura sigue impaga. Nunca cambió de banco.",
+      "roles": [],
+      "questions": [
+        "¿Qué se hace en la primera hora para intentar recuperar el dinero?",
+        "¿Quién contacta al banco y qué información necesita?",
+        "¿Se hace una denuncia? ¿Quién y dónde?"
+      ],
+      "facilitatorNotes": "El tiempo es crítico: cuanto antes se pida al banco que intente frenar o recuperar la transferencia, más chances hay. Observar si saben a quién llamar en el banco y si tienen los datos a mano (número de operación, cuenta destino, montos). Consultar a Legales sobre denuncia y aviso al seguro.",
+      "objectives": ["recupero"]
+    },
+    {
+      "id": "regla-reenvio",
+      "title": "Una regla de reenvío sospechosa",
+      "offsetMinutes": 18,
+      "body": "TI revisa la casilla de la analista de cuentas a pagar que participó en la conversación original. Encuentra una regla que reenvía a una dirección externa todo correo que contenga \"factura\", \"pago\" o \"transferencia\" y luego lo borra.\n\nHay inicios de sesión desde otro país desde hace tres semanas. Desde esa casilla salieron correos a 30 clientes avisando de una \"nueva cuenta para cobros\".",
+      "roles": ["ti", "direccion"],
+      "questions": [
+        "¿Qué se hace con la cuenta comprometida y con las sesiones abiertas?",
+        "¿Cómo se determina qué vio, envió o modificó el atacante?",
+        "¿Qué otras cuentas podrían estar afectadas y cómo se verifica?"
+      ],
+      "facilitatorNotes": "Contención esperada: cerrar sesiones, cambiar contraseña, eliminar la regla, activar doble factor y revisar registros y otras reglas. Preservar los registros antes de borrar la regla. Preguntar quién avisa a la analista y cómo se la acompaña: el objetivo no es buscar culpables.",
+      "objectives": ["contencion"]
+    },
+    {
+      "id": "clientes-confundidos",
+      "title": "Clientes confundidos y un cobro desviado",
+      "offsetMinutes": 26,
+      "body": "Dos clientes escriben al área comercial pidiendo confirmar la nueva cuenta. Un tercero ya pagó USD 22.000 a la cuenta del atacante y exige que se le dé por cancelada la deuda.\n\nEl equipo comercial pregunta qué decirles a los demás clientes.",
+      "roles": ["direccion", "legales", "finanzas"],
+      "questions": [
+        "¿Qué se comunica a clientes y proveedores, y por qué canal (si el correo no es confiable)?",
+        "¿Quién asume la pérdida del cliente que pagó a la cuenta equivocada?",
+        "¿Qué implicancias legales y contractuales hay?"
+      ],
+      "facilitatorNotes": "La comunicación por correo puede volver a ser interceptada o parecer otro fraude: explorar llamados o canales verificados. La responsabilidad sobre el pago del cliente depende de contratos y jurisdicción; no hace falta resolverlo, sí identificar quién lo analiza.",
+      "objectives": ["comunicacion", "recupero"]
+    },
+    {
+      "id": "seguro-y-banco",
+      "title": "Respuesta del banco y del seguro",
+      "offsetMinutes": 34,
+      "body": "El banco logra congelar USD 19.000 de la transferencia; el resto ya salió de la cuenta destino.\n\nLa aseguradora pide un informe del incidente en 72 horas y pregunta si el doble factor estaba activo en todas las cuentas, como exige una cláusula de la póliza.",
+      "roles": [],
+      "questions": [
+        "¿Qué información se necesita para el reclamo y quién la reúne?",
+        "¿Qué controles se cambian para que no vuelva a ocurrir?",
+        "¿Quién es responsable de cada cambio y para cuándo?"
+      ],
+      "facilitatorNotes": "Buen momento para convertir lo discutido en acciones concretas con responsable y fecha: procedimiento de cambio de datos bancarios con llamada de verificación, doble factor para todos, alertas de reglas de reenvío, capacitación a Finanzas, contactos de emergencia del banco.",
+      "objectives": ["recupero", "verificacion"]
+    }
+  ]
+}

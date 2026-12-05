@@ -1,0 +1,113 @@
+{
+  "format": "tabletop-lab/scenario",
+  "version": 1,
+  "id": "ransomware-en",
+  "lang": "en",
+  "title": "Ransomware during enrollment week",
+  "summary": "A ransomware attack encrypts servers at an educational institute during enrollment week. The team must coordinate the response, contain the attack, handle the press and decide what to restore first with backups nobody has tested.",
+  "audience": "IT, leadership, communications and legal teams at small and mid-sized organizations or universities.",
+  "durationMinutes": 45,
+  "tags": ["ransomware", "incident response", "crisis communication", "personal data"],
+  "authors": ["Tabletop Lab contributors"],
+  "license": "CC-BY-4.0",
+  "context": "Albatros Institute (a fictional organization) is a higher-education institute with 380 staff and about 6,000 students. It has one main campus, a five-person IT team, and most of its systems on its own servers: file shares, the student information system, payroll and a backup server.\n\nIt is Monday, 8:40 a.m. It is enrollment week: the student system gets its heaviest traffic of the year and enrollment closes on Friday. Payroll runs on Wednesday.\n\nThe institute has a security policy approved three years ago but no tested incident response plan. It bought a cyber insurance policy last year; few people know its terms.\n\nAdapt the context to your organization if you need to: what matters is discussing how you would respond.",
+  "objectives": [
+    { "id": "coordinacion", "text": "Decide who leads the response and how teams coordinate during the first hours." },
+    { "id": "contencion", "text": "Agree on criteria to isolate systems and preserve evidence without stopping operations more than necessary." },
+    { "id": "comunicacion", "text": "Establish what is communicated, to whom, through which channel and who approves it, internally and externally." },
+    { "id": "legal", "text": "Identify legal and contractual obligations: personal data protection, law enforcement reports, cyber insurance and any decision about paying." },
+    { "id": "recuperacion", "text": "Prioritize service restoration according to business impact and confidence in the backups." }
+  ],
+  "roles": [
+    { "id": "ti", "name": "IT and Security", "description": "Infrastructure, help desk and information security. Knows the systems, not always their business impact." },
+    { "id": "direccion", "name": "Leadership", "description": "President's office and deans. Sets priorities, assigns resources and answers to the board." },
+    { "id": "comunicaciones", "name": "Communications", "description": "Press, social media and internal communication. Receives outside inquiries." },
+    { "id": "legales", "name": "Legal", "description": "Legal counsel, compliance and contracts, including the cyber insurance policy." }
+  ],
+  "injects": [
+    {
+      "id": "archivos-inaccesibles",
+      "title": "Several users report files they cannot open",
+      "offsetMinutes": 0,
+      "body": "The help desk received 14 tickets in the last 20 minutes. Staff in Administration and Student Services cannot open files on the shared drive: documents have a new extension, \".albx\", and no program opens them.\n\nAt the same time, the enrollment system is very slow and some students report errors when uploading documents.",
+      "roles": [],
+      "questions": [
+        "Who investigates and who coordinates?",
+        "Who is told first, and through which channel?",
+        "What information do you need before your next decision?"
+      ],
+      "facilitatorNotes": "Watch whether anyone formally declares an incident and who takes the lead. Do they know whom to call outside office hours? Is there a fallback channel if corporate email is compromised? If the group stays purely technical, ask Leadership what it needs to know.",
+      "objectives": ["coordinacion"]
+    },
+    {
+      "id": "nota-de-rescate",
+      "title": "A ransom note appears",
+      "offsetMinutes": 7,
+      "body": "A file named README_RESTORE.txt appears in every affected folder. It claims the network was encrypted and that \"200 GB of sensitive information, including student and staff records\" was copied. It demands a cryptocurrency payment within 72 hours and threatens to publish the data if nobody makes contact.\n\nThe antivirus console shows alerts on three servers, including the student information system. The backup server still responds normally.",
+      "roles": [],
+      "questions": [
+        "Which systems are isolated, and who authorizes it?",
+        "How is evidence preserved while containing the attack?",
+        "Do you call outside help (CSIRT, vendor, insurer)? Who makes the call?"
+      ],
+      "facilitatorNotes": "Expected tension: shutting servers down versus disconnecting them from the network and preserving evidence. Ask whether they know who can authorize taking the student system offline during enrollment week. If nobody mentions the backup server, plant the doubt: is it on the same network?",
+      "objectives": ["contencion", "coordinacion"]
+    },
+    {
+      "id": "propuesta-de-pago",
+      "title": "A board member suggests paying quietly",
+      "offsetMinutes": 13,
+      "body": "A board member calls the president: \"Let's pay and be done with it before the press finds out. Another school did it and got everything back in two days.\"\n\nThe president asks Legal whether the cyber insurance covers the payment and what the risks would be.",
+      "roles": ["direccion", "legales"],
+      "questions": [
+        "Who has the authority to decide on a payment, and with what information?",
+        "What does the cyber insurance policy require before any decision?",
+        "What are the legal, ethical and reputational implications of paying?"
+      ],
+      "facilitatorNotes": "Only Leadership and Legal receive this inject. Watch whether they share it with the rest of the team or decide alone. Points to explore: insurers usually require immediate notice and the use of their own providers; paying neither guarantees data recovery nor prevents publication; there may be legal restrictions on paying certain groups.",
+      "objectives": ["legal", "coordinacion"]
+    },
+    {
+      "id": "consulta-periodista",
+      "title": "A journalist asks about a data leak",
+      "offsetMinutes": 20,
+      "body": "A reporter from a local outlet calls Communications. A ransomware group's forum lists Albatros Institute among its victims, with screenshots of scanned student ID documents. She asks for a statement within the hour.\n\nMeanwhile, students on social media are asking why enrollment is down and whether their data has been exposed.",
+      "roles": ["comunicaciones", "direccion"],
+      "questions": [
+        "Who speaks, and what can be confirmed right now?",
+        "What do you tell staff and students before they read it in the news?",
+        "Who approves the messages, and how quickly?"
+      ],
+      "facilitatorNotes": "Check whether there is a designated spokesperson and pre-approved messages. A good message acknowledges the incident, does not speculate, says what is being done and when the next update will come. Red flag: denying something that is later confirmed. Check whether they consult Legal before mentioning personal data.",
+      "objectives": ["comunicacion", "legal"]
+    },
+    {
+      "id": "datos-confirmados",
+      "title": "Personal data theft is confirmed",
+      "offsetMinutes": 28,
+      "body": "Preliminary analysis shows the attacker got in three weeks ago using the VPN account of an Administration employee, without multi-factor authentication. From there they copied student and staff records, scanned ID documents and some medical certificates.\n\nThe account is still active, and 40 other VPN accounts have no multi-factor authentication.",
+      "roles": ["ti", "legales", "direccion"],
+      "questions": [
+        "What notification obligations apply (data protection authority, affected people, insurer, contracts)?",
+        "What immediate measures do you take on remote access and credentials?",
+        "How do you document what is known and what is not yet known?"
+      ],
+      "facilitatorNotes": "Deadlines and authorities depend on the jurisdiction: ask the group to identify which ones apply to their organization. Medical certificates are sensitive data. Watch whether anyone proposes resetting credentials and enforcing MFA before restoring.",
+      "objectives": ["legal", "contencion"]
+    },
+    {
+      "id": "backup-sin-validar",
+      "title": "The latest backup has never been validated",
+      "offsetMinutes": 36,
+      "body": "IT reports on backups: the local backup server was also partially encrypted. There is a weekly off-site copy from nine days ago, but a full restore has never been tested.\n\nRestoring everything would take three to five days. Enrollment closes on Friday and payroll runs on Wednesday.",
+      "roles": [],
+      "questions": [
+        "How do you decide what to restore first?",
+        "How do you confirm the attacker no longer has access before restoring?",
+        "Which manual workarounds keep enrollment and payroll going in the meantime?"
+      ],
+      "facilitatorNotes": "Ask the group for a prioritized list of services with an explicit criterion (impact, legal deadlines, dependencies). Explore extending the enrollment deadline as a business decision, not a technical one. Suggested close: what would need to exist before the next incident to make this decision easier?",
+      "objectives": ["recuperacion", "coordinacion"]
+    }
+  ]
+}

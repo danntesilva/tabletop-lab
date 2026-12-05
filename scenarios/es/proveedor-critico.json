@@ -1,0 +1,112 @@
+{
+  "format": "tabletop-lab/scenario",
+  "version": 1,
+  "id": "proveedor-critico-es",
+  "lang": "es",
+  "title": "Caída de un proveedor crítico en semana de exámenes",
+  "summary": "El campus virtual de una universidad, operado por un proveedor externo, deja de funcionar minutos antes de los exámenes finales. Luego se confirma que el proveedor sufrió un incidente de seguridad. El equipo debe sostener la operación, gestionar al proveedor y comunicar con información incompleta.",
+  "audience": "Universidades y organizaciones que dependen de servicios en la nube de terceros.",
+  "durationMinutes": 45,
+  "tags": ["proveedores", "continuidad", "nube", "terceros", "universidad"],
+  "authors": ["Tabletop Lab contributors"],
+  "license": "CC-BY-4.0",
+  "context": "La Universidad del Puerto (organización ficticia) tiene 18.000 estudiantes. Desde hace dos años usa AulaNube (proveedor ficticio) como campus virtual: allí están las aulas, los materiales, las entregas y los exámenes en línea. Los estudiantes ingresan con la misma cuenta que usan para el correo y el sistema de gestión académica.\n\nEl contrato lo firmó la Secretaría Académica con apoyo de Compras. TI administra la integración, pero no participó de la negociación. Nadie recuerda bien qué dice el contrato sobre disponibilidad e incidentes de seguridad.\n\nEs martes, 8:45. Es la semana de exámenes finales: entre las 9:00 y las 13:00 hay 40 exámenes en línea programados para unos 3.500 estudiantes.",
+  "objectives": [
+    { "id": "impacto", "text": "Evaluar rápido el impacto en los procesos críticos y decidir con información incompleta." },
+    { "id": "continuidad", "text": "Activar alternativas para sostener los procesos críticos sin comprometer su integridad." },
+    { "id": "proveedor", "text": "Gestionar al proveedor: escalamiento, información requerida y obligaciones contractuales." },
+    { "id": "comunicacion", "text": "Comunicar de forma coordinada a estudiantes, docentes y autoridades." }
+  ],
+  "roles": [
+    { "id": "ti", "name": "TI", "description": "Infraestructura, identidad y soporte. Administra la integración con AulaNube." },
+    { "id": "academica", "name": "Secretaría Académica", "description": "Calendario, exámenes y relación con docentes. Responsable funcional del campus virtual." },
+    { "id": "comunicaciones", "name": "Comunicaciones", "description": "Comunicación institucional, redes sociales y prensa." },
+    { "id": "contratos", "name": "Compras y Contratos", "description": "Contratos con proveedores, garantías y penalidades." }
+  ],
+  "injects": [
+    {
+      "id": "campus-caido",
+      "title": "El campus virtual no responde",
+      "offsetMinutes": 0,
+      "body": "A las 8:45 la mesa de ayuda empieza a recibir mensajes: el campus virtual muestra \"Error 503\" al iniciar sesión. La página de estado del proveedor dice: \"Investigando degradación del servicio\".\n\nFaltan 15 minutos para los primeros exámenes. Docentes y estudiantes escriben por todos los canales.",
+      "roles": [],
+      "questions": [
+        "¿Quién declara el incidente y quién lo coordina?",
+        "¿Qué se decide sobre los exámenes de las 9:00 y con qué información?",
+        "¿Qué se comunica en los próximos 10 minutos?"
+      ],
+      "facilitatorNotes": "Observar si se toma una decisión explícita (postergar, esperar 30 minutos, alternativa) o si se deja que cada docente decida. ¿Hay un umbral acordado para postergar exámenes?",
+      "objectives": ["impacto", "comunicacion"]
+    },
+    {
+      "id": "sin-respuesta",
+      "title": "El proveedor no responde",
+      "offsetMinutes": 7,
+      "body": "TI abrió un ticket y recibió una respuesta automática: \"Le responderemos dentro de las 4 horas hábiles\". El ejecutivo de cuentas no atiende el teléfono.\n\nAlguien recuerda que el contrato promete 99,5% de disponibilidad, pero nadie sabe dónde está el documento ni quiénes son los contactos de escalamiento.",
+      "roles": ["ti", "contratos"],
+      "questions": [
+        "¿Cómo se escala con el proveedor y quién lo hace?",
+        "¿Dónde está el contrato y qué dice sobre disponibilidad, penalidades y aviso de incidentes?",
+        "¿Qué información le piden al proveedor?"
+      ],
+      "facilitatorNotes": "Anotar si existe un inventario de proveedores críticos con contactos de escalamiento. Un 99,5% mensual permite unas 3,6 horas de caída al mes: ¿alcanza para la semana de exámenes?",
+      "objectives": ["proveedor"]
+    },
+    {
+      "id": "docentes-improvisan",
+      "title": "Los docentes improvisan",
+      "offsetMinutes": 14,
+      "body": "Varios docentes empiezan a enviar los exámenes por correo personal y por grupos de mensajería. Uno de ellos comparte el PDF del examen en un grupo abierto de una red social.\n\nEstudiantes de otras comisiones se quejan de que es injusto y piden que se anulen los exámenes tomados así.",
+      "roles": ["academica", "comunicaciones"],
+      "questions": [
+        "¿Qué alternativa se habilita oficialmente y con qué reglas?",
+        "¿Cómo se protege la integridad académica y la equidad entre estudiantes?",
+        "¿Cómo se informa la decisión a docentes y estudiantes?"
+      ],
+      "facilitatorNotes": "Ante la falta de una decisión central, cada persona improvisa. Explorar si existía un plan de contingencia para exámenes y quién tiene autoridad para activarlo. Los canales personales también generan riesgos de datos.",
+      "objectives": ["continuidad", "comunicacion"]
+    },
+    {
+      "id": "incidente-seguridad",
+      "title": "Es un incidente de seguridad del proveedor",
+      "offsetMinutes": 22,
+      "body": "AulaNube publica un comunicado: \"Detectamos accesos no autorizados en parte de nuestra infraestructura. Suspendimos el servicio de forma preventiva. No tenemos una hora estimada de restablecimiento\".\n\nEl comunicado no aclara si se accedió a datos de clientes. El campus virtual almacena nombres, correos, calificaciones y entregas de estudiantes.",
+      "roles": [],
+      "questions": [
+        "¿Cambia esto la respuesta? ¿Qué se le exige ahora al proveedor?",
+        "¿Hace falta revisar o cortar la integración con las cuentas institucionales?",
+        "¿Qué obligaciones de notificación podrían aplicar y quién las analiza?"
+      ],
+      "facilitatorNotes": "Pasar de una caída a un incidente de seguridad cambia las prioridades. Observar si TI revisa la integración de identidad (tokens, permisos de la aplicación) y si alguien pide al proveedor indicadores de compromiso. La universidad sigue siendo responsable de los datos aunque los trate un tercero.",
+      "objectives": ["proveedor", "impacto"]
+    },
+    {
+      "id": "presion-publica",
+      "title": "Presión pública",
+      "offsetMinutes": 30,
+      "body": "El centro de estudiantes publica un comunicado que se vuelve tendencia local: exigen la reprogramación de todos los exámenes y saber si sus datos fueron robados. Un medio regional consulta por la situación.\n\nEl rectorado pide una declaración oficial en 30 minutos.",
+      "roles": ["comunicaciones", "academica"],
+      "questions": [
+        "¿Qué decimos, qué no sabemos todavía y cuándo será la próxima actualización?",
+        "¿Quién es la voz oficial?",
+        "¿Cómo se coordina el mensaje con lo que diga el proveedor?"
+      ],
+      "facilitatorNotes": "Un buen mensaje separa hechos de incertidumbres y se compromete con un horario de actualización. Observar si se coordina con el proveedor o si se lo culpa públicamente antes de tener información.",
+      "objectives": ["comunicacion"]
+    },
+    {
+      "id": "restablecimiento",
+      "title": "Restablecimiento parcial y una decisión de fondo",
+      "offsetMinutes": 38,
+      "body": "El proveedor informa que en 48 horas podrá habilitar el acceso de solo lectura y que el servicio completo volverá en cinco días. Todavía no confirma si hubo acceso a datos.\n\nEl rector pregunta: \"¿Seguimos con este proveedor? ¿Qué tendríamos que haber tenido preparado?\"",
+      "roles": [],
+      "questions": [
+        "¿Qué criterios deben cumplirse para volver a usar el servicio?",
+        "¿Qué cambia en el contrato y en el plan de continuidad?",
+        "¿Qué acciones de mejora surgen, con qué responsables y plazos?"
+      ],
+      "facilitatorNotes": "Cerrar con acciones concretas: inventario de proveedores críticos, cláusulas de notificación de incidentes y derecho a información, plan de contingencia para exámenes, exportaciones periódicas de calificaciones, mensajes preaprobados.",
+      "objectives": ["continuidad", "proveedor"]
+    }
+  ]
+}

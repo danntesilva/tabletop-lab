@@ -1,0 +1,27 @@
+name: Bug report / Reportar un error
+description: Something does not work as expected. / Algo no funciona como se espera.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / ¿Qué pasó?
+      description: Steps to reproduce, what you expected and what you saw. / Pasos para reproducirlo, qué esperabas y qué viste.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version / Versión
+      placeholder: "0.2.0 (see package.json or /api/health)"
+  - type: input
+    id: env
+    attributes:
+      label: Browser, OS and Node.js / Navegador, sistema y Node.js
+      placeholder: "Chrome 131, Windows 11, Node 22 — or Docker"
+  - type: markdown
+    attributes:
+      value: |
+        Please remove any information about your organization or the people in your exercise.
+        Security issues: do not open a public issue, see SECURITY.md.
+        Quitá cualquier información de tu organización o de las personas del ejercicio. Problemas de seguridad: no abras un issue público, mirá SECURITY.md.

@@ -5,6 +5,12 @@ import { getLang } from './i18n.js';
 
 const enc = encodeURIComponent;
 const sessionId = new URLSearchParams(location.search).get('session');
+// Like the facilitator room, accept a key in the URL fragment (never sent to the server).
+const hashKey = new URLSearchParams(location.hash.slice(1)).get('key');
+if (sessionId && hashKey) {
+  store.saveFacilitating(sessionId, { token: hashKey, createdAt: new Date().toISOString() });
+  history.replaceState(null, '', location.pathname + location.search);
+}
 const token = sessionId && store.facilitatorToken(sessionId);
 let report = null;
 

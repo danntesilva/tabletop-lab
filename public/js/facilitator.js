@@ -96,6 +96,7 @@ function renderInjects() {
             disabled: !canRelease,
             onclick: () => run(() => post('/release', { injectId: inj.id })),
           })),
+      released && respondedLine(inj),
       h('details', {
         open: openDetails.has(inj.id),
         ontoggle: (e) => { if (e.target.open) openDetails.add(inj.id); else openDetails.delete(inj.id); },
@@ -114,6 +115,28 @@ function renderInjects() {
     return el;
   }));
   updateDue(clock.elapsed());
+}
+
+/** Which of the inject's target roles have recorded at least one decision on it. */
+function respondedLine(inj) {
+  const targets = inj.roles.length ? inj.roles : state.scenario.roles.map((r) => r.id);
+  const answered = new Set(state.decisions.filter((d) => d.injectId === inj.id).map((d) => d.roleId));
+  return h('div', { class: 'row small mt-1' },
+    h('span', { class: 'muted', text: `${t('fac.responded')}:` }),
+    targets.map((id) => h('span', {
+      class: `badge ${answered.has(id) ? 'rating-met' : ''}`,
+      text: `${answered.has(id) ? '✓ ' : ''}${roleName(id)}`,
+    })));
+}
+
+function renderAnnouncements() {
+  fillSelect($('#ann-role'), [['', t('common.allRoles')], ...state.scenario.roles.map((r) => [r.id, r.name])]);
+  $('#ann-form').hidden = state.status === 'ended';
+  clear($('#announcements'), [...state.announcements].reverse().map((a) => h('li', {},
+    h('div', { class: 'feed-meta' },
+      h('span', { class: 'mono', text: formatElapsed(a.elapsedMs) }),
+      h('span', { class: 'badge', text: a.roleId ? roleName(a.roleId) : t('common.allRoles') })),
+    h('p', { class: 'feed-text', text: a.text }))));
 }
 
 function updateDue(ms) {
@@ -254,6 +277,7 @@ function render() {
   renderDecisions();
   renderSelects();
   renderParticipants();
+  renderAnnouncements();
   renderEvaluation();
 }
 
@@ -319,6 +343,24 @@ function setupForms() {
       $('#action-text').value = '';
       $('#action-owner').value = '';
       $('#action-due').value = '';
+    }
+  });
+
+  $('#ann-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const ok = await run(() => post('/announcements', { text: $('#ann-text').value, roleId: $('#ann-role').value || null }));
+    if (ok) {
+      $('#ann-text').value = '';
+      toast(t('fac.ann.sent'), 'success');
+    }
+  });
+
+  $('#delete-session').addEventListener('click', async () => {
+    if (!confirm(t('fac.delete.confirm'))) return;
+    const ok = await run(() => api('DELETE', path(), { token }));
+    if (ok !== undefined) {
+      store.forgetFacilitating(sessionId);
+      location.href = '/';
     }
   });
 

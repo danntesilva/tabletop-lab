@@ -1,0 +1,21 @@
+services:
+  tabletop-lab:
+    build: .
+    image: tabletop-lab
+    ports:
+      - "3000:3000"
+    environment:
+      # Uncomment to require a key for creating exercises and editing scenarios:
+      # ADMIN_KEY: "change-me"
+      # Delete finished exercises after N days:
+      # SESSION_RETENTION_DAYS: "30"
+      # Address shown to participants when running behind a domain or proxy:
+      # PUBLIC_URL: "https://ttx.example.org"
+      # TRUST_PROXY: "1"
+      PORT: "3000"
+    volumes:
+      - tabletop-data:/data
+    restart: unless-stopped
+
+volumes:
+  tabletop-data:

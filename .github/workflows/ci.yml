@@ -20,3 +20,20 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: npm run validate
       - run: npm test
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t tabletop-lab .
+      - name: Smoke test
+        run: |
+          docker run -d --name ttx -p 3000:3000 tabletop-lab
+          for i in $(seq 1 20); do
+            if curl -fsS http://localhost:3000/api/health; then break; fi
+            sleep 1
+          done
+          curl -fsS http://localhost:3000/api/scenarios | grep -q ransomware-es
+          curl -fsS http://localhost:3000/ | grep -q "Tabletop Lab"
+          docker logs ttx

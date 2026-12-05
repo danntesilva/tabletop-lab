@@ -1,0 +1,35 @@
+name: Exercise feedback / Experiencia de un ejercicio
+description: Tell us how an exercise went. This is the most useful feedback for the project. / Contanos cómo salió un ejercicio. Es el aporte más útil para el proyecto.
+labels: [feedback]
+body:
+  - type: input
+    id: scenario
+    attributes:
+      label: Scenario / Escenario
+      placeholder: "ransomware-es"
+  - type: dropdown
+    id: context
+    attributes:
+      label: Context / Contexto
+      options:
+        - University class / Clase universitaria
+        - Small or mid-sized organization / Organización pequeña o mediana
+        - Public sector / Sector público
+        - Non-profit / ONG
+        - Other / Otro
+  - type: input
+    id: size
+    attributes:
+      label: Participants and duration / Participantes y duración
+      placeholder: "8 people, 50 minutes"
+  - type: textarea
+    id: worked
+    attributes:
+      label: What worked? / ¿Qué funcionó?
+  - type: textarea
+    id: improve
+    attributes:
+      label: What should change in the platform or the scenario? / ¿Qué cambiarías en la plataforma o el escenario?
+  - type: markdown
+    attributes:
+      value: Do not include names, internal details or anything confidential about your organization. / No incluyas nombres, detalles internos ni nada confidencial de tu organización.

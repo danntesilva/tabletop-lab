@@ -52,10 +52,14 @@ export class ApiError extends Error {
   }
 }
 
-export async function api(method, path, { body, token } = {}) {
+const ADMIN_KEY = 'ttx.adminKey';
+
+export async function api(method, path, { body, token, retried = false } = {}) {
   const headers = {};
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (token) headers.Authorization = `Bearer ${token}`;
+  const adminKey = localStorage.getItem(ADMIN_KEY);
+  if (adminKey) headers['X-Admin-Key'] = adminKey;
   let res;
   try {
     res = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
@@ -64,7 +68,17 @@ export async function api(method, path, { body, token } = {}) {
   }
   if (res.status === 204) return null;
   const data = await res.json().catch(() => null);
-  if (!res.ok) throw new ApiError(res.status, data);
+  if (!res.ok) {
+    // Servers started with ADMIN_KEY ask for it before creating sessions or changing scenarios.
+    if (data?.error === 'admin_required' && !retried) {
+      const key = prompt(t(adminKey ? 'admin.wrong' : 'admin.prompt'));
+      if (key) {
+        localStorage.setItem(ADMIN_KEY, key.trim());
+        return api(method, path, { body, token, retried: true });
+      }
+    }
+    throw new ApiError(res.status, data);
+  }
   return data;
 }
 
@@ -143,6 +157,7 @@ export function connectStream(sessionId, token, { onState, onConnection, onAuthE
     source = new EventSource(url);
     source.addEventListener('state', (e) => { onConnection?.(true); onState(JSON.parse(e.data)); });
     source.addEventListener('open', () => onConnection?.(true));
+    source.addEventListener('deleted', () => { closed = true; source.close(); onAuthError?.({ status: 404 }); });
     source.addEventListener('error', async () => {
       onConnection?.(false);
       if (closed) return;

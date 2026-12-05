@@ -1,17 +1,37 @@
 {
   "name": "tabletop-lab",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Open-source platform to prepare, run and evaluate cybersecurity tabletop exercises (ES/EN).",
   "type": "module",
   "main": "server.js",
-  "bin": { "tabletop-lab": "server.js" },
+  "bin": {
+    "tabletop-lab": "server.js"
+  },
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
     "test": "node --test test/*.test.js",
-    "validate": "node scripts/validate-scenarios.js"
+    "validate": "node scripts/validate-scenarios.js",
+    "demo": "node scripts/demo.js"
   },
-  "engines": { "node": ">=20" },
-  "keywords": ["tabletop", "incident-response", "cybersecurity", "exercise", "ttx", "training"],
-  "license": "MIT"
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "tabletop",
+    "incident-response",
+    "cybersecurity",
+    "exercise",
+    "ttx",
+    "training"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/danntesilva/tabletop-lab.git"
+  },
+  "homepage": "https://github.com/danntesilva/tabletop-lab#readme",
+  "bugs": {
+    "url": "https://github.com/danntesilva/tabletop-lab/issues"
+  }
 }

@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { ScenarioStore, validateScenario } from './scenarios.js';
 import { SessionManager } from './sessions.js';
 import { buildReport, reportToMarkdown } from './report.js';
-import { HttpError } from './util.js';
+import { HttpError, hashToken, tokenMatches } from './util.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PKG = JSON.parse(await fs.readFile(path.join(ROOT, 'package.json'), 'utf8'));
@@ -88,16 +88,70 @@ export async function createApp({
   catalogDir = path.join(ROOT, 'scenarios'),
   publicDir = path.join(ROOT, 'public'),
   publicUrl = process.env.PUBLIC_URL || '',
+  adminKey = process.env.ADMIN_KEY || '',
+  trustProxy = process.env.TRUST_PROXY === '1' || process.env.TRUST_PROXY === 'true',
+  retentionDays = Number(process.env.SESSION_RETENTION_DAYS) || 0,
+  rateLimit = true,
   logger = console,
 } = {}) {
+  const adminKeyHash = adminKey ? hashToken(adminKey) : null;
   const scenarios = new ScenarioStore({ catalogDir, customDir: path.join(dataDir, 'scenarios'), logger });
   const sessions = new SessionManager({ dataDir: path.join(dataDir, 'sessions'), logger });
   await scenarios.load();
   await sessions.load();
 
+  // ── Data retention ──────────────────────────────────────────────────
+  let retentionTimer = null;
+  if (retentionDays > 0) {
+    const purge = async () => {
+      const n = await sessions.purgeOlderThan(retentionDays);
+      if (n) logger.log(`[retention] removed ${n} session(s) older than ${retentionDays} days`);
+    };
+    await purge();
+    retentionTimer = setInterval(() => purge().catch((err) => logger.error(err)), 6 * 3600 * 1000);
+    retentionTimer.unref();
+  }
+
+  // ── Rate limiting (fixed window per client and bucket) ──────────────
+  const LIMITS = { lookup: [30, 60000], join: [20, 60000], write: [240, 60000] };
+  const hits = new Map();
+  const clientIp = (req) => (trustProxy && String(req.headers['x-forwarded-for'] || '').split(',')[0].trim())
+    || req.socket.remoteAddress || 'unknown';
+  function limit(req, bucket) {
+    if (!rateLimit) return;
+    const [max, windowMs] = LIMITS[bucket];
+    const key = `${bucket}:${clientIp(req)}`;
+    const now = Date.now();
+    let entry = hits.get(key);
+    if (!entry || now - entry.start > windowMs) entry = { start: now, count: 0 };
+    entry.count++;
+    hits.set(key, entry);
+    if (entry.count > max) throw new HttpError(429, 'rate_limited', 'Too many requests, try again in a minute');
+  }
+  const sweeper = setInterval(() => {
+    const now = Date.now();
+    for (const [k, v] of hits) if (now - v.start > 60000) hits.delete(k);
+  }, 60000);
+  sweeper.unref();
+
+  /** When ADMIN_KEY is set, creating sessions and changing scenarios require it. */
+  function requireAdmin(req) {
+    if (!adminKeyHash) return;
+    if (!tokenMatches(String(req.headers['x-admin-key'] || ''), adminKeyHash)) {
+      throw new HttpError(401, 'admin_required', 'This server requires the admin key');
+    }
+  }
   // ── Live updates (Server-Sent Events) ───────────────────────────────
   const streams = new Map(); // sessionId -> Set<{ res, actor }>
   sessions.onChange((session) => {
+    if (session.status === 'deleted') {
+      for (const client of streams.get(session.id) || []) {
+        client.res.write('event: deleted\ndata: {}\n\n');
+        client.res.end();
+      }
+      streams.delete(session.id);
+      return;
+    }
     for (const client of streams.get(session.id) || []) {
       // Re-resolve participants so the view reflects current data.
       const actor = client.actor.kind === 'participant'
@@ -139,7 +193,19 @@ export async function createApp({
   route('GET', '/api/info', (ctx) => {
     const address = ctx.req.socket.server.address();
     const port = typeof address === 'object' && address ? address.port : null;
-    sendJson(ctx.res, 200, { name: 'Tabletop Lab', version: PKG.version, publicUrl: publicUrl || null, lanUrls: port ? lanUrls(port) : [] });
+    sendJson(ctx.res, 200, {
+      name: 'Tabletop Lab',
+      version: PKG.version,
+      publicUrl: publicUrl || null,
+      lanUrls: port ? lanUrls(port) : [],
+      adminRequired: Boolean(adminKeyHash),
+    });
+  });
+  route('GET', '/api/health', (ctx) => sendJson(ctx.res, 200, { ok: true, version: PKG.version }));
+  route('POST', '/api/admin/check', (ctx) => {
+    limit(ctx.req, 'join');
+    requireAdmin(ctx.req);
+    sendJson(ctx.res, 200, { ok: true });
   });
 
   // Scenarios
@@ -157,23 +223,30 @@ export async function createApp({
     sendJson(ctx.res, 200, { ok: result.ok, errors: result.errors, scenario: result.scenario });
   });
   route('POST', '/api/scenarios', async (ctx) => {
+    requireAdmin(ctx.req);
     const { scenario, created } = await scenarios.save(await readBody(ctx.req));
     sendJson(ctx.res, created ? 201 : 200, { scenario });
   });
   route('DELETE', '/api/scenarios/:id', async (ctx) => {
+    requireAdmin(ctx.req);
     await scenarios.remove(ctx.params.id);
     send(ctx.res, 204, '');
   });
 
   // Sessions
   route('POST', '/api/sessions', async (ctx) => {
+    requireAdmin(ctx.req);
     const body = await readBody(ctx.req);
     const { scenario } = scenarios.get(String(body.scenarioId || ''));
     const { session, token } = sessions.create(scenario, { facilitatorName: body.facilitatorName });
     sendJson(ctx.res, 201, { sessionId: session.id, code: session.code, facilitatorToken: token });
   });
-  route('GET', '/api/join/:code', (ctx) => sendJson(ctx.res, 200, sessions.lobbyInfo(sessions.findByCode(ctx.params.code))));
+  route('GET', '/api/join/:code', (ctx) => {
+    limit(ctx.req, 'lookup');
+    sendJson(ctx.res, 200, sessions.lobbyInfo(sessions.findByCode(ctx.params.code)));
+  });
   route('POST', '/api/sessions/:id/join', async (ctx) => {
+    limit(ctx.req, 'join');
     const session = sessions.get(ctx.params.id);
     const { participant, token } = sessions.join(session, await readBody(ctx.req));
     sendJson(ctx.res, 201, { participantId: participant.id, participantToken: token });
@@ -203,6 +276,8 @@ export async function createApp({
   facilitatorRoute('POST', '/api/sessions/:id/actions', (s, b) => sessions.addAction(s, b), 201);
   facilitatorRoute('DELETE', '/api/sessions/:id/actions/:aid', (s, b, ctx) => { sessions.removeAction(s, ctx.params.aid); });
   facilitatorRoute('POST', '/api/sessions/:id/summary', (s, b) => { sessions.setSummary(s, b); });
+  facilitatorRoute('POST', '/api/sessions/:id/announcements', (s, b) => sessions.addAnnouncement(s, b), 201);
+  facilitatorRoute('DELETE', '/api/sessions/:id', async (s) => { await sessions.remove(s); });
   facilitatorRoute('GET', '/api/sessions/:id/report', (s) => buildReport(s, sessions.elapsedMs(s)));
   facilitatorRoute('GET', '/api/sessions/:id/report.md', (s, b, ctx) => {
     const lang = ctx.url.searchParams.get('lang') === 'es' ? 'es' : 'en';
@@ -248,6 +323,7 @@ export async function createApp({
     const url = new URL(req.url, 'http://localhost');
     try {
       if (url.pathname.startsWith('/api/')) {
+        if (req.method !== 'GET' && req.method !== 'HEAD') limit(req, 'write');
         for (const r of routes) {
           if (r.method !== req.method) continue;
           const m = r.re.exec(url.pathname);
@@ -272,7 +348,11 @@ export async function createApp({
     }
   });
 
-  server.on('close', () => clearInterval(heartbeat));
+  server.on('close', () => {
+    clearInterval(heartbeat);
+    clearInterval(sweeper);
+    if (retentionTimer) clearInterval(retentionTimer);
+  });
   const closeStreams = () => {
     for (const set of streams.values()) for (const c of set) c.res.end();
     streams.clear();

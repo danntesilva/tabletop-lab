@@ -78,10 +78,14 @@ function enterRoom() {
       el.classList.toggle('off', !live);
       el.textContent = t(live ? 'conn.live' : 'conn.lost');
     },
-    onAuthError: () => {
+    onAuthError: (err) => {
       store.forgetParticipating(info.id);
       token = null;
       state = null;
+      if (err?.status === 404) {
+        toast(t('part.deleted'), 'error');
+        return show('code-view');
+      }
       if (info.status === 'ended') return show('code-view');
       renderJoin();
       show('join-view');
@@ -93,11 +97,13 @@ function enterRoom() {
 function onState(next) {
   const first = !state;
   const before = state ? state.released.length : 0;
+  const beforeAnn = state?.announcements?.length || 0;
   state = next;
   clock.sync(state.clock);
   if (first) renderContext();
   renderRoom();
   if (!first && state.released.length > before) notify(state.released.length - before);
+  if (!first && (state.announcements?.length || 0) > beforeAnn) notify(state.announcements.length - beforeAnn);
   // Make room for the injects once the exercise is underway.
   if (state.released.length && (first || before === 0)) $('#context-panel').open = false;
 }
@@ -209,6 +215,13 @@ function renderRoom() {
     clear(entry.list, decisions.map(decisionItem));
     entry.form.hidden = !canDecide();
   }
+
+  const seen = new Set(JSON.parse(sessionStorage.getItem(`ttx.ann.${info.id}`) || '[]'));
+  clear($('#announcements'), [...(state.announcements || [])].reverse().slice(0, 5).map((a) => h('div', {
+    class: `banner mt-1${seen.has(a.id) ? '' : ' fresh'}`,
+    attrs: { role: 'status' },
+  }, h('span', { class: 'small', text: `${t('part.announcement')} · ${formatElapsed(a.elapsedMs)}` }), h('div', { class: 'prewrap', text: a.text }))));
+  sessionStorage.setItem(`ttx.ann.${info.id}`, JSON.stringify((state.announcements || []).map((a) => a.id)));
 
   const general = state.decisions.filter((d) => !d.injectId);
   clear($('#general-decisions'), general.map(decisionItem));

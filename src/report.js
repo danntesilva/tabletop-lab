@@ -63,6 +63,9 @@ export function buildReport(session, elapsedMs) {
   for (const d of session.decisions) {
     chronology.push({ type: 'decision', at: d.at, elapsedMs: d.elapsedMs, role: roleName(d.roleId), author: d.author, text: d.text });
   }
+  for (const a of session.announcements || []) {
+    chronology.push({ type: 'announcement', at: a.at, elapsedMs: a.elapsedMs, text: a.roleId ? `${roleName(a.roleId)}: ${a.text}` : a.text });
+  }
   for (const o of session.observations) {
     chronology.push({ type: 'observation', at: o.at, elapsedMs: o.elapsedMs, text: o.text, rating: o.rating });
   }
@@ -151,7 +154,7 @@ const STRINGS = {
     event: 'Event',
     events: {
       started: 'Exercise started', paused: 'Paused', resumed: 'Resumed', ended: 'Exercise ended',
-      inject_released: 'Inject released', participant_joined: 'Joined', decision: 'Decision', observation: 'Observation',
+      inject_released: 'Inject released', participant_joined: 'Joined', decision: 'Decision', observation: 'Observation', announcement: 'Announcement',
     },
     roles: 'Roles',
     role: 'Role',
@@ -195,7 +198,7 @@ const STRINGS = {
     event: 'Evento',
     events: {
       started: 'Inicio del ejercicio', paused: 'Pausa', resumed: 'Reanudación', ended: 'Fin del ejercicio',
-      inject_released: 'Novedad liberada', participant_joined: 'Ingreso', decision: 'Decisión', observation: 'Observación',
+      inject_released: 'Novedad liberada', participant_joined: 'Ingreso', decision: 'Decisión', observation: 'Observación', announcement: 'Anuncio',
     },
     roles: 'Roles',
     role: 'Rol',

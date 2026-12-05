@@ -1,6 +1,7 @@
+import fs from 'node:fs/promises';
 import path from 'node:path';
 import {
-  HttpError, hashToken, newId, newJoinCode, newToken, nowIso, readJsonFiles, tokenMatches, writeJsonAtomic,
+  HttpError, hashToken, newId, newJoinCode, newToken, readJsonFiles, tokenMatches, writeJsonAtomic,
 } from './util.js';
 
 export const RATINGS = ['met', 'partial', 'not_met'];
@@ -12,6 +13,7 @@ const MAX = {
   decisions: 3000,
   observations: 2000,
   actions: 300,
+  announcements: 200,
   name: 80,
   text: 4000,
   owner: 120,
@@ -58,9 +60,14 @@ export class SessionManager {
         data.status = 'paused';
         this.#timeline(data, 'paused', { reason: 'server_restart' });
       }
+      data.announcements ||= []; // added in v0.2
       this.sessions.set(data.id, data);
       this.byCode.set(data.code, data.id);
     }
+  }
+
+  iso() {
+    return new Date(this.now()).toISOString();
   }
 
   onChange(listener) {
@@ -69,7 +76,7 @@ export class SessionManager {
   }
 
   #changed(session) {
-    session.updatedAt = nowIso();
+    session.updatedAt = this.iso();
     session.rev = (session.rev || 0) + 1;
     const file = path.join(this.dir, `${session.id}.json`);
     // Serialize writes per session so an older snapshot never overwrites a newer one.
@@ -92,7 +99,7 @@ export class SessionManager {
   }
 
   #timeline(session, type, extra = {}) {
-    session.timeline.push({ id: newId('t_'), type, at: nowIso(), elapsedMs: this.elapsedMs(session), ...extra });
+    session.timeline.push({ id: newId('t_'), type, at: this.iso(), elapsedMs: this.elapsedMs(session), ...extra });
   }
 
   get(id) {
@@ -114,8 +121,8 @@ export class SessionManager {
     const session = {
       id: newId('s_'),
       code,
-      createdAt: nowIso(),
-      updatedAt: nowIso(),
+      createdAt: this.iso(),
+      updatedAt: this.iso(),
       rev: 0,
       facilitatorName: cleanText(facilitatorName, 'facilitatorName', MAX.name, { required: false }),
       facilitatorTokenHash: hashToken(token),
@@ -127,6 +134,7 @@ export class SessionManager {
       decisions: [],
       observations: [],
       actions: [],
+      announcements: [],
       summary: { strengths: '', improvements: '', objectiveRatings: {} },
       timeline: [],
     };
@@ -165,7 +173,7 @@ export class SessionManager {
     const role = session.scenario.roles.find((r) => r.id === roleId);
     if (!role) throw new HttpError(400, 'unknown_role', 'Choose one of the roles of this exercise');
     const token = newToken();
-    const participant = { id: newId('p_'), name: cleanName, roleId: role.id, tokenHash: hashToken(token), joinedAt: nowIso() };
+    const participant = { id: newId('p_'), name: cleanName, roleId: role.id, tokenHash: hashToken(token), joinedAt: this.iso() };
     session.participants.push(participant);
     this.#timeline(session, 'participant_joined', { participantId: participant.id, roleId: role.id, name: cleanName });
     this.#changed(session);
@@ -185,13 +193,13 @@ export class SessionManager {
       if (c.runningSince) c.elapsedMs += now - c.runningSince;
       c.runningSince = null;
       session.status = 'ended';
-      session.endedAt = nowIso();
+      session.endedAt = this.iso();
     } else {
       const t = transitions[action];
       if (!t) throw new HttpError(400, 'unknown_action', 'Unknown action');
       if (session.status !== t[0]) throw new HttpError(409, 'invalid_transition', `Cannot ${action} while ${session.status}`);
       session.status = t[1]();
-      if (action === 'start') session.startedAt = nowIso();
+      if (action === 'start') session.startedAt = this.iso();
     }
     this.#timeline(session, action === 'end' ? 'ended' : action === 'start' ? 'started' : action === 'pause' ? 'paused' : 'resumed');
     this.#changed(session);
@@ -202,7 +210,7 @@ export class SessionManager {
     const inject = session.scenario.injects.find((i) => i.id === injectId);
     if (!inject) throw new HttpError(404, 'inject_not_found', 'Inject not found');
     if (session.released.some((r) => r.injectId === injectId)) throw new HttpError(409, 'already_released', 'Inject already released');
-    const entry = { injectId, at: nowIso(), elapsedMs: this.elapsedMs(session) };
+    const entry = { injectId, at: this.iso(), elapsedMs: this.elapsedMs(session) };
     session.released.push(entry);
     this.#timeline(session, 'inject_released', { injectId });
     this.#changed(session);
@@ -230,7 +238,7 @@ export class SessionManager {
       author: actor.kind === 'participant' ? actor.participant.name : session.facilitatorName || null,
       recordedBy: actor.kind,
       text: cleanText(text, 'text', MAX.text),
-      at: nowIso(),
+      at: this.iso(),
       elapsedMs: this.elapsedMs(session),
     };
     session.decisions.push(decision);
@@ -252,7 +260,7 @@ export class SessionManager {
       injectId: optionalRef(injectId, session.scenario.injects, 'inject')
         || (decision && session.decisions.find((d) => d.id === decision).injectId) || null,
       rating: rating || null,
-      at: nowIso(),
+      at: this.iso(),
       elapsedMs: this.elapsedMs(session),
     };
     session.observations.push(obs);
@@ -278,7 +286,7 @@ export class SessionManager {
       due: due || null,
       priority: priority || 'medium',
       objectiveId: optionalRef(objectiveId, session.scenario.objectives, 'objective'),
-      createdAt: nowIso(),
+      createdAt: this.iso(),
     };
     session.actions.push(action);
     this.#changed(session);
@@ -311,6 +319,47 @@ export class SessionManager {
     }
     session.summary = next;
     this.#changed(session);
+  }
+
+  /** A short message from the facilitator to everyone or to one role ("10 minutes left", a clarification). */
+  addAnnouncement(session, { text, roleId }) {
+    if (session.status === 'ended') throw new HttpError(409, 'session_ended', 'This exercise has already ended');
+    if (session.announcements.length >= MAX.announcements) throw new HttpError(409, 'limit_reached', 'Announcement limit reached');
+    const announcement = {
+      id: newId('m_'),
+      text: cleanText(text, 'text', 1000),
+      roleId: optionalRef(roleId, session.scenario.roles, 'role'),
+      at: this.iso(),
+      elapsedMs: this.elapsedMs(session),
+    };
+    session.announcements.push(announcement);
+    this.#changed(session);
+    return announcement;
+  }
+
+  /** Delete a session and its file. Listeners get the session with status "deleted". */
+  async remove(session) {
+    this.sessions.delete(session.id);
+    this.byCode.delete(session.code);
+    await this.writes.get(session.id);
+    this.writes.delete(session.id);
+    await fs.rm(path.join(this.dir, `${session.id}.json`), { force: true });
+    for (const l of this.listeners) l({ ...session, status: 'deleted' });
+  }
+
+  /** Remove ended sessions older than `days`, and abandoned lobbies of the same age. Returns how many. */
+  async purgeOlderThan(days) {
+    const cutoff = this.now() - days * 86400000;
+    let removed = 0;
+    for (const s of [...this.sessions.values()]) {
+      const last = Date.parse(s.endedAt || s.updatedAt || s.createdAt);
+      const finished = s.status === 'ended' || s.status === 'lobby';
+      if (finished && last < cutoff) {
+        await this.remove(s);
+        removed++;
+      }
+    }
+    return removed;
   }
 
   visibleInjectIds(session, actor) {
@@ -347,6 +396,7 @@ export class SessionManager {
         decisions: session.decisions,
         observations: session.observations,
         actions: session.actions,
+        announcements: session.announcements,
         summary: session.summary,
         timeline: session.timeline,
       };
@@ -365,6 +415,7 @@ export class SessionManager {
           .map(({ id, title, body, questions, roles }) => ({ id, title, body, questions, roles })),
       },
       released: session.released.filter((r) => visible.has(r.injectId)),
+      announcements: session.announcements.filter((a) => !a.roleId || a.roleId === actor.participant.roleId),
       decisions: session.decisions
         .filter((d) => !d.injectId || visible.has(d.injectId))
         .map(({ id, injectId, roleId, author, text, at, elapsedMs, participantId }) => ({ id, injectId, roleId, author, text, at, elapsedMs, mine: participantId === actor.participant.id })),

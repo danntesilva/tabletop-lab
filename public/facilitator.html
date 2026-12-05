@@ -84,6 +84,16 @@
             </div>
             <button class="btn primary" type="submit" data-i18n="fac.obs.submit"></button>
           </form>
+          <details class="card tight mt-1" id="ann-panel">
+            <summary><strong data-i18n="fac.ann.title"></strong></summary>
+            <p class="small muted mt-1" data-i18n="fac.ann.help"></p>
+            <form id="ann-form">
+              <div class="field"><label for="ann-text" data-i18n="fac.ann.text"></label><textarea id="ann-text" maxlength="1000" required></textarea></div>
+              <div class="field"><label for="ann-role" data-i18n="fac.ann.to"></label><select id="ann-role"></select></div>
+              <button class="btn" type="submit" data-i18n="fac.ann.send"></button>
+            </form>
+            <ul class="feed mt-1" id="announcements"></ul>
+          </details>
           <div class="card tight mt-1">
             <h2><span data-i18n="fac.participants"></span> <span class="badge" id="participant-count">0</span></h2>
             <ul class="list-plain small" id="participants"></ul>
@@ -130,6 +140,11 @@
                 <button class="btn small" type="button" id="copy-key" data-i18n="btn.copy"></button>
               </div>
               <p class="mt-1"><a class="btn small" id="export-link" data-i18n="fac.export"></a></p>
+            </details>
+            <details class="card tight mt-1">
+              <summary><strong data-i18n="fac.delete.title"></strong></summary>
+              <p class="small muted mt-1" data-i18n="fac.delete.help"></p>
+              <button class="btn small danger" type="button" id="delete-session" data-i18n="fac.delete.button"></button>
             </details>
           </div>
         </div>

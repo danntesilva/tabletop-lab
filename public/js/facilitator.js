@@ -19,7 +19,7 @@ const post = (suffix, body) => api('POST', path(suffix), { body, token });
 
 const clock = new Clock((ms) => {
   $('#clock').firstChild.textContent = formatElapsed(ms);
-  const { level, overrunMinutes } = getDurationStatus(ms, state?.scenario.durationMinutes);
+  const { level, overrunMinutes } = getDurationStatus(ms, state?.scenario?.durationMinutes);
   const clockEl = $('#clock');
   clockEl.classList.toggle('warning', level === 'warning');
   clockEl.classList.toggle('overrun', level === 'overrun');

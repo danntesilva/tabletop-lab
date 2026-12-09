@@ -27,7 +27,7 @@ function stat(value, labelKey) {
 function render() {
   if (!report) return;
   const m = report.meta;
-  document.title = `${t('rep.title')} · ${m.title}`;
+  document.title = `${t('rep.title')} Â· ${m.title}`;
 
   const chronologyDetail = (c) => {
     if (c.type === 'decision') return [h('span', { class: 'badge role', text: c.role }), ' ', c.text];
@@ -41,8 +41,8 @@ function render() {
     m.status !== 'ended' && h('p', { class: 'notice', text: t('rep.inProgress') }),
     h('p', { class: 'muted' },
       `${t('rep.date')}: ${formatDate(m.startedAt || m.createdAt)}`,
-      m.facilitator ? ` · ${t('rep.facilitator')}: ${m.facilitator}` : '',
-      ` · ${t('rep.duration')}: ${formatElapsed(m.elapsedMs)} (${t('rep.planned', { n: m.plannedMinutes })})`),
+      m.facilitator ? ` Â· ${t('rep.facilitator')}: ${m.facilitator}` : '',
+      ` Â· ${t('rep.duration')}: ${formatElapsed(m.elapsedMs)} (${t('rep.planned', { n: m.plannedMinutes })})`),
     m.summary && h('p', { text: m.summary }),
     h('div', { class: 'stats' },
       stat(m.participantCount, 'rep.participants'),
@@ -61,21 +61,21 @@ function render() {
           h('p', { class: 'feed-text', text: x.text }))))
         : h('p', { class: 'small muted', text: t('rep.noObservations') })))),
 
-    section('rep.strengths', report.strengths ? h('div', {}, paragraphs(report.strengths)) : h('p', { class: 'muted', text: '—' })),
-    section('rep.improvements', report.improvements ? h('div', {}, paragraphs(report.improvements)) : h('p', { class: 'muted', text: '—' })),
+    section('rep.strengths', report.strengths ? h('div', {}, paragraphs(report.strengths)) : h('p', { class: 'muted', text: 'â' })),
+    section('rep.improvements', report.improvements ? h('div', {}, paragraphs(report.improvements)) : h('p', { class: 'muted', text: 'â' })),
 
     section('rep.actions', report.actions.length
       ? table(
         [t('rep.action'), t('rep.owner'), t('rep.due'), t('rep.priority'), t('rep.objective')],
         report.actions.map((a) => [
-          h('span', { class: 'prewrap', text: a.text }), a.owner || '—', a.due || '—', t(`priority.${a.priority}`), a.objective || '—',
+          h('span', { class: 'prewrap', text: a.text }), a.owner || 'â', a.due || 'â', t(`priority.${a.priority}`), a.objective || 'â',
         ]),
       )
       : h('p', { class: 'muted', text: t('rep.noActions') })),
 
     section('rep.roles', table(
       [t('rep.role'), t('rep.participants'), t('rep.decisions')],
-      report.roles.map((r) => [r.role, r.participants.join(', ') || '—', String(r.decisions)]),
+      report.roles.map((r) => [r.role, r.participants.join(', ') || 'â', String(r.decisions)]),
     )),
 
     section('rep.injects', report.injects.map((i) => h('div', { class: 'objective-eval' },
@@ -101,7 +101,7 @@ function render() {
       ]),
     )),
 
-    h('p', { class: 'small muted mt-1', text: `${t('rep.generated')} · ${formatDate(report.generatedAt)}` }));
+    h('p', { class: 'small muted mt-1', text: `${t('rep.generated')} Â· ${formatDate(report.generatedAt)}` }));
 
   $('#download-md').href = `/api/sessions/${enc(sessionId)}/report.md?lang=${getLang()}&token=${enc(token)}`;
 }
@@ -119,6 +119,7 @@ async function init() {
   $('#report').hidden = false;
   $('#back-link').href = `/facilitator.html?session=${enc(sessionId)}`;
   $('#download-json').href = `/api/sessions/${enc(sessionId)}/export?token=${enc(token)}`;
+  $('#download-csv').href = `/api/sessions/${enc(sessionId)}/actions.csv?token=${enc(token)}`;
   $('#print').addEventListener('click', () => window.print());
   render();
 }

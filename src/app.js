@@ -48,6 +48,12 @@ function download(res, filename, contentType, body) {
   });
 }
 
+function csvCell(value) {
+  const text = String(value ?? '');
+  const safe = /^[\s]*[=+\-@]/.test(text) ? `'${text}` : text;
+  return `"${safe.replaceAll('"', '""')}"`;
+}
+
 async function readBody(req) {
   const type = req.headers['content-type'] || '';
   if (!type.startsWith('application/json')) throw new HttpError(415, 'unsupported_media_type', 'Send JSON');
@@ -100,7 +106,7 @@ export async function createApp({
   await scenarios.load();
   await sessions.load();
 
-  // ── Data retention ──────────────────────────────────────────────────
+  // ââ Data retention ââââââââââââââââââââââââââââââââââââââââââââââââââ
   let retentionTimer = null;
   if (retentionDays > 0) {
     const purge = async () => {
@@ -112,7 +118,7 @@ export async function createApp({
     retentionTimer.unref();
   }
 
-  // ── Rate limiting (fixed window per client and bucket) ──────────────
+  // ââ Rate limiting (fixed window per client and bucket) ââââââââââââââ
   const LIMITS = { lookup: [30, 60000], join: [20, 60000], write: [240, 60000] };
   const hits = new Map();
   // Behind a proxy, use the last X-Forwarded-For entry: it is the address the proxy itself saw.
@@ -143,7 +149,7 @@ export async function createApp({
       throw new HttpError(401, 'admin_required', 'This server requires the admin key');
     }
   }
-  // ── Live updates (Server-Sent Events) ───────────────────────────────
+  // ââ Live updates (Server-Sent Events) âââââââââââââââââââââââââââââââ
   const streams = new Map(); // sessionId -> Set<{ res, actor }>
   sessions.onChange((session) => {
     if (session.status === 'deleted') {
@@ -184,7 +190,7 @@ export async function createApp({
     req.on('close', () => streams.get(session.id)?.delete(client));
   }
 
-  // ── Routes ──────────────────────────────────────────────────────────
+  // ââ Routes ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
   const routes = [];
   const route = (method, pattern, handler) => {
     const keys = [];
@@ -281,6 +287,21 @@ export async function createApp({
   facilitatorRoute('POST', '/api/sessions/:id/announcements', (s, b) => sessions.addAnnouncement(s, b), 201);
   facilitatorRoute('DELETE', '/api/sessions/:id', async (s) => { await sessions.remove(s); });
   facilitatorRoute('GET', '/api/sessions/:id/report', (s) => buildReport(s, sessions.elapsedMs(s)));
+  facilitatorRoute('GET', '/api/sessions/:id/actions.csv', (s, b, ctx) => {
+    const actions = buildReport(s, sessions.elapsedMs(s)).actions;
+    const rows = [
+      ['action', 'owner', 'due', 'priority', 'objective'],
+      ...actions.map((a) => [a.text, a.owner, a.due, a.priority, a.objective]),
+    ];
+    const csv = rows.map((row) => row.map(csvCell).join(',')).join('\r\n') + '\r\n';
+    download(
+      ctx.res,
+      `actions-${s.scenario.id}-${(s.startedAt || s.createdAt).slice(0, 10)}.csv`,
+      'text/csv; charset=utf-8',
+      `\uFEFF${csv}`,
+    );
+    return null;
+  });
   facilitatorRoute('GET', '/api/sessions/:id/report.md', (s, b, ctx) => {
     const lang = ctx.url.searchParams.get('lang') === 'es' ? 'es' : 'en';
     const md = reportToMarkdown(buildReport(s, sessions.elapsedMs(s)), lang);
@@ -299,7 +320,7 @@ export async function createApp({
     sendJson(ctx.res, 201, sessions.addDecision(session, actor, await readBody(ctx.req)));
   });
 
-  // ── Static files ────────────────────────────────────────────────────
+  // ââ Static files ââââââââââââââââââââââââââââââââââââââââââââââââââââ
   async function serveStatic(req, res, pathname) {
     if (pathname === '/') pathname = '/index.html';
     let decoded;

@@ -164,6 +164,10 @@ input.invalid, textarea.invalid { border-color: var(--danger); }
 .join-box .url { font-size: 0.8rem; color: var(--muted); word-break: break-all; }
 .clock { font-family: var(--mono); font-size: 2rem; font-weight: 700; text-align: center; }
 .clock small { display: block; font-size: 0.8rem; font-weight: 400; color: var(--muted); font-family: var(--font); }
+.clock.warning { color: var(--warning); }
+.clock.overrun { color: var(--danger); }
+.clock .clock-status { color: inherit; font-weight: 700; }
+.clock small[hidden] { display: none; }
 .controls { display: flex; gap: 0.4rem; flex-wrap: wrap; justify-content: flex-end; }
 @media (max-width: 900px) { .room-bar { grid-template-columns: 1fr 1fr; } }
 

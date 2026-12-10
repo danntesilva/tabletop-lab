@@ -61,6 +61,8 @@ These are **not available yet**. See the [roadmap](ROADMAP.md) for details and s
 
 ## Installation
 
+Trouble joining? See the network troubleshooting guide in [English](docs/troubleshooting.md) or [Spanish](docs/solucion-de-problemas.md).
+
 ### With Node.js
 
 ```bash

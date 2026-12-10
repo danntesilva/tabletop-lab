@@ -61,6 +61,8 @@ Estas funciones **todavía no están disponibles**. El detalle y el estado está
 
 ## Instalación
 
+¿No podés entrar a la sala? Consultá la guía de conexión en [español](docs/solucion-de-problemas.md) o en [inglés](docs/troubleshooting.md).
+
 ### Con Node.js
 
 ```bash

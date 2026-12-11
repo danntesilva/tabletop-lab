@@ -38,7 +38,7 @@
         <input id="join-name" maxlength="80" autocomplete="name" required>
       </div>
       <fieldset class="field m-0">
-        <legend><label class="m-0" data-i18n="part.join.role"></label></legend>
+        <legend class="m-0" data-i18n="part.join.role"></legend>
         <div id="join-roles"></div>
       </fieldset>
       <button class="btn primary mt-1" type="submit" data-i18n="part.join.submit"></button>
@@ -65,6 +65,7 @@
       </details>
 
       <div id="announcements"></div>
+      <div class="visually-hidden" aria-live="polite" id="live"></div>
       <div id="feed" class="mt-1"></div>
 
       <section class="card mt-1" id="general-card">

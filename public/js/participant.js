@@ -196,6 +196,7 @@ function renderRoom() {
   } else {
     if (!cards.size) feed.replaceChildren();
     const firstRender = !feed.dataset.rendered;
+    const liveMessages = [];
     for (const r of released.slice().reverse()) {
       if (cards.has(r.injectId)) continue;
       const inj = state.scenario.injects.find((i) => i.id === r.injectId);
@@ -203,6 +204,10 @@ function renderRoom() {
       const entry = buildCard(inj, !firstRender);
       cards.set(r.injectId, entry);
       feed.prepend(entry.card);
+      if (!firstRender) liveMessages.push(t('part.newInject', { title: inj.title }));
+    }
+    if (liveMessages.length && $('#live')) {
+      $('#live').textContent = liveMessages.join('. ');
     }
     feed.dataset.rendered = '1';
   }
@@ -217,6 +222,10 @@ function renderRoom() {
   }
 
   const seen = new Set(JSON.parse(sessionStorage.getItem(`ttx.ann.${info.id}`) || '[]'));
+  const newAnns = (state.announcements || []).filter((a) => !seen.has(a.id));
+  if (newAnns.length && seen.size > 0 && $('#live')) {
+    $('#live').textContent = newAnns.map((a) => t('part.newAnnouncement', { text: a.text })).join('. ');
+  }
   clear($('#announcements'), [...(state.announcements || [])].reverse().slice(0, 5).map((a) => h('div', {
     class: `banner mt-1${seen.has(a.id) ? '' : ' fresh'}`,
     attrs: { role: 'status' },

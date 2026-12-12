@@ -2,6 +2,7 @@ import {
   $, Clock, api, clear, connectStream, copyText, fillSelect, formatElapsed, h, initPage, paragraphs,
   ratingBadge, showError, statusPill, store, t, toast, truncate,
 } from './common.js';
+import { getDurationStatus } from './duration.js';
 
 const params = new URLSearchParams(location.search);
 const sessionId = params.get('session');
@@ -18,6 +19,15 @@ const post = (suffix, body) => api('POST', path(suffix), { body, token });
 
 const clock = new Clock((ms) => {
   $('#clock').firstChild.textContent = formatElapsed(ms);
+  const { level, overrunMinutes } = getDurationStatus(ms, state?.scenario?.durationMinutes);
+  const clockEl = $('#clock');
+  clockEl.classList.toggle('warning', level === 'warning');
+  clockEl.classList.toggle('overrun', level === 'overrun');
+  const statusEl = $('#clock-status');
+  statusEl.textContent = level === 'overrun'
+    ? t('fac.timeOverrun', { m: overrunMinutes })
+    : level === 'warning' ? t('fac.timeWarning') : '';
+  statusEl.hidden = level === 'normal';
   updateDue(ms);
 });
 

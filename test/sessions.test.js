@@ -81,6 +81,7 @@ test('a full exercise: clock, releases, decisions, evaluation and report', async
   assert.match(mdEs, /Informe posterior al ejercicio/);
   assert.match(mdEs, /Write escalation list/);
   assert.match(reportToMarkdown(report, 'en'), /After-action report/);
+  assert.match(reportToMarkdown(report, 'pt-BR'), /Relatório pós-exercício/);
 
   await mgr.flush();
 });

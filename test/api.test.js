@@ -132,6 +132,12 @@ test('an exercise end to end over HTTP', async () => {
   assert.match(md.headers.get('content-disposition'), /attachment/);
   assert.match(await md.text(), /Qué funcionó/);
 
+  const mdPt = await fetch(`${base}/api/sessions/${sessionId}/report.md?lang=pt-BR&token=${fac}`);
+  assert.match(await mdPt.text(), /O que funcionou/);
+
+  const mdFallback = await fetch(`${base}/api/sessions/${sessionId}/report.md?lang=fr&token=${fac}`);
+  assert.match(await mdFallback.text(), /What worked/);
+
   const exported = await call('GET', `/api/sessions/${sessionId}/export?token=${fac}`);
   assert.equal(exported.data.format, 'tabletop-lab/session');
   assert.ok(!JSON.stringify(exported.data).includes('tokenHash'));

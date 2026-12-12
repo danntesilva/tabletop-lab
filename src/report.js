@@ -204,6 +204,50 @@ const STRINGS = {
     role: 'Rol',
     generated: 'Generado con Tabletop Lab',
   },
+  'pt-BR': {
+    report: 'Relatório pós-exercício',
+    scenario: 'Cenário',
+    facilitator: 'Facilitador(a)',
+    date: 'Data',
+    duration: 'Duração',
+    planned: 'planejados',
+    participants: 'Participantes',
+    overview: 'Resumo',
+    decisions: 'Decisões',
+    observations: 'Observações',
+    injectsReleased: 'Injeções liberadas',
+    objectives: 'Objetivos',
+    status: { met: 'Atendido', partial: 'Parcialmente atendido', not_met: 'Não atendido', unrated: 'Não avaliado' },
+    sourceFacilitator: 'definido por quem facilitou',
+    sourceObservations: 'sugerido a partir das observações',
+    noObservations: 'Nenhuma observação registrada.',
+    strengths: 'O que funcionou',
+    improvements: 'O que melhorar',
+    none: '—',
+    actions: 'Ações de melhoria',
+    action: 'Ação',
+    owner: 'Responsável',
+    due: 'Prazo',
+    priority: 'Prioridade',
+    priorities: { high: 'Alta', medium: 'Média', low: 'Baixa' },
+    objective: 'Objetivo',
+    noActions: 'Nenhuma ação registrada.',
+    injects: 'Injeções e decisões',
+    notReleased: 'não liberada',
+    releasedAt: 'liberada em',
+    questions: 'Perguntas',
+    noDecisions: 'Nenhuma decisão registrada.',
+    chronology: 'Cronologia',
+    time: 'Tempo',
+    event: 'Evento',
+    events: {
+      started: 'Início do exercício', paused: 'Pausa', resumed: 'Retomada', ended: 'Fim do exercício',
+      inject_released: 'Injeção liberada', participant_joined: 'Entrada', decision: 'Decisão', observation: 'Observação', announcement: 'Anúncio',
+    },
+    roles: 'Papéis',
+    role: 'Papel',
+    generated: 'Gerado com Tabletop Lab',
+  },
 };
 
 const mdEscape = (text) => String(text ?? '').replace(/([\\`*_{}[\]<>|#])/g, '\\$1');
@@ -211,7 +255,7 @@ const mdCell = (text) => mdEscape(text).replace(/\n+/g, ' ');
 const mdBlock = (text) => mdEscape(text).split('\n').map((l) => l.trimEnd()).join('  \n');
 
 export function reportToMarkdown(report, lang = 'en') {
-  const t = STRINGS[lang] || STRINGS.en;
+  const t = STRINGS[lang] || (lang === 'pt' ? STRINGS['pt-BR'] : STRINGS.en);
   const m = report.meta;
   const out = [];
   out.push(`# ${t.report}: ${mdEscape(m.title)}`, '');

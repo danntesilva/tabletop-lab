@@ -282,7 +282,8 @@ export async function createApp({
   facilitatorRoute('DELETE', '/api/sessions/:id', async (s) => { await sessions.remove(s); });
   facilitatorRoute('GET', '/api/sessions/:id/report', (s) => buildReport(s, sessions.elapsedMs(s)));
   facilitatorRoute('GET', '/api/sessions/:id/report.md', (s, b, ctx) => {
-    const lang = ctx.url.searchParams.get('lang') === 'es' ? 'es' : 'en';
+    const rawLang = ctx.url.searchParams.get('lang');
+    const lang = ['en', 'es', 'pt-BR'].includes(rawLang) ? rawLang : 'en';
     const md = reportToMarkdown(buildReport(s, sessions.elapsedMs(s)), lang);
     download(ctx.res, `report-${s.scenario.id}-${(s.startedAt || s.createdAt).slice(0, 10)}.md`, 'text/markdown; charset=utf-8', md);
     return null;

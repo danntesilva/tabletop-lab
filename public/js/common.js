@@ -246,19 +246,18 @@ export function initPage({ onLangChange } = {}) {
   applyI18n();
   const toggle = $('#lang-toggle');
   if (toggle) {
-    const render = () => {
-      const other = Object.keys(LANGS).find((l) => l !== getLang());
-      toggle.textContent = LANGS[other];
-      toggle.lang = other;
-    };
-    render();
-    toggle.addEventListener('click', () => {
-      const other = Object.keys(LANGS).find((l) => l !== getLang());
-      setLang(other);
-      applyI18n();
-      render();
-      onLangChange?.();
-    });
+    const select = h('select', {
+      id: 'lang-toggle',
+      class: 'btn small w-auto',
+      attrs: { 'aria-label': 'Language' },
+      onchange: () => {
+        setLang(select.value);
+        applyI18n();
+        onLangChange?.();
+      },
+    }, Object.entries(LANGS).map(([value, label]) => h('option', { value, text: label })));
+    select.value = getLang();
+    toggle.replaceWith(select);
   }
 }
 
